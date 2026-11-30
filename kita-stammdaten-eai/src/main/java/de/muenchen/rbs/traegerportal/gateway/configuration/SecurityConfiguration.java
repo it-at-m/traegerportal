@@ -255,15 +255,15 @@ public class SecurityConfiguration {
     /**
      * Registers a separate security filter chain for each configured client access rule.
      */
-    static class ClientAccessRulesRegistrar implements BeanRegistrar {
+    public static class ClientAccessRulesRegistrar implements BeanRegistrar {
 
         @Override
         public void register(final @NonNull BeanRegistry registry, final @NonNull Environment env) {
 
-            final var rules = Binder.get(env)
+            final List<ResourceserverProperties.ClientAccessRules> rules = Binder.get(env)
                     .bind("resourceserver.client-access-rules",
                             Bindable.listOf(ResourceserverProperties.ClientAccessRules.class))
-                    .orElse(List.of());
+                    .orElseGet(List::of);
 
             rules.forEach(rule -> {
                 registry.registerBean(

@@ -56,7 +56,7 @@ class SecurityConfigurationTest {
                 "/clients/egovfor-validierungs-eai/search/ansprechpartner"
         }
     )
-    void accessSecuredResourceThenUnauthorized(String path) {
+    void accessSecuredResourceThenUnauthorized(final String path) {
         webTestClient.get().uri(path).exchange().expectStatus().isUnauthorized();
     }
 
@@ -70,7 +70,7 @@ class SecurityConfigurationTest {
                 "/actuator/metrics"
         }
     )
-    void accessUnsecuredResourceThenOk(String path) {
+    void accessUnsecuredResourceThenOk(final String path) {
         webTestClient.get().uri(path).exchange().expectStatus().isOk();
     }
 }
