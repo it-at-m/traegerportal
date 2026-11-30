@@ -1,0 +1,13 @@
+{
+  "request": {
+    "method": "GET",
+    "urlPathPattern": "/api/einrichtungsverwaltung-backend/external/traeger/32443223/ansprechpartner/456489"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "bodyFileName": "ansprechpartner-response.json"
+  }
+}

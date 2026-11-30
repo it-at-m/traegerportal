@@ -5,6 +5,7 @@ import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.reactive.server.SecurityMockServerConfigurers.springSecurity;
 
 import de.muenchen.rbs.traegerportal.gateway.adapter.ClientCredentialsAccessTokenProvider;
+import de.muenchen.rbs.traegerportal.gateway.configuration.SecurityConfiguration;
 import java.util.Map;
 import lombok.Getter;
 import lombok.Setter;
@@ -27,13 +28,15 @@ public class OAuthSecurityMockConfiguration {
     public static final String JWT_KEYS_HEADERS_ALG = "alg";
     public static final String JWT_KEYS_CLAIMS_DATENUEBERMITTLERPSEUDONYMID = "datenuebermittlerPseudonymId";
     public static final String JWT_KEYS_CLAIMS_USERNAME = "preferred_username";
+    public static final String JWT_KEYS_CLAIMS_CLIENT_ID = "client_id";
 
     public static final String JWT_FRONTEND_DEFAULT_TOKEN_VALUE = "test-token";
     public static final Map<String, String> JWT_FRONTEND_DEFAULT_HEADERS = Map.of(
             JWT_KEYS_HEADERS_ALG, "none");
     public static final Map<String, String> JWT_FRONTEND_DEFAULT_CLAIMS = Map.of(
             JWT_KEYS_CLAIMS_DATENUEBERMITTLERPSEUDONYMID, "32443223",
-            JWT_KEYS_CLAIMS_USERNAME, "max.mustermann");
+            JWT_KEYS_CLAIMS_USERNAME, "max.mustermann",
+            JWT_KEYS_CLAIMS_CLIENT_ID, "max.mustermann");
 
     public static final String JWT_BACKEND_DEFAULT_TOKEN_VALUE = "service-token";
     public static final Map<String, String> JWT_BACKEND_DEFAULT_HEADERS = Map.of(
@@ -79,6 +82,13 @@ public class OAuthSecurityMockConfiguration {
                         : Mono.error(new IllegalStateException("Backend JWT not available")));
 
         return mock;
+    }
+
+    @Bean
+    @Primary
+    public SecurityConfiguration.ClientJwtDecoderFactory mClientJwtDecoderFactory() {
+
+        return _ -> this.mJwtDecoder();
     }
 
     @Bean

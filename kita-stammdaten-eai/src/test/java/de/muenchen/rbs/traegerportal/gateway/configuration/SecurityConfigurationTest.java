@@ -38,7 +38,7 @@ import org.springframework.test.web.reactive.server.WebTestClient;
 @ActiveProfiles(profiles = { TestConstants.SPRING_TEST_PROFILE })
 @AutoConfigureTracing
 @AutoConfigureMetrics
-@Import(OAuthSecurityMockConfiguration.class)
+@Import({ OAuthSecurityMockConfiguration.class })
 class SecurityConfigurationTest {
 
     @Autowired

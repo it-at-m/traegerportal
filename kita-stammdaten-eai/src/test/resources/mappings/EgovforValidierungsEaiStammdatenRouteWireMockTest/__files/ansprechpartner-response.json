@@ -1,0 +1,12 @@
+{
+  "id": 456489,
+  "anrede": "HERR",
+  "nachname": "Hans",
+  "vorname": "Kanns",
+  "telefon": null,
+  "email": null,
+  "rollen": [
+    "VORSTAND"
+  ],
+  "bemerkung": null
+}

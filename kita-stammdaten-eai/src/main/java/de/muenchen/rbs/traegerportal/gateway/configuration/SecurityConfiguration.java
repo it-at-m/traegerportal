@@ -48,6 +48,7 @@ import org.springframework.security.config.web.server.ServerHttpSecurity;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.oauth2.jwt.JwtValidators;
 import org.springframework.security.oauth2.jwt.NimbusReactiveJwtDecoder;
+import org.springframework.security.oauth2.jwt.ReactiveJwtDecoder;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
 import org.springframework.security.web.server.SecurityWebFilterChain;
 import org.springframework.security.web.server.util.matcher.ServerWebExchangeMatchers;
@@ -173,23 +174,18 @@ public class SecurityConfiguration {
      *
      * @param http the HTTP security builder
      * @param clientAccessRule the client-specific access rule
+     * @param clientJwtDecoder the JWT decoder
      * @return the configured security filter chain
      */
     private static SecurityWebFilterChain createClientFilterChain(
             final ServerHttpSecurity http,
-            final ResourceserverProperties.ClientAccessRules clientAccessRule) {
+            final ResourceserverProperties.ClientAccessRules clientAccessRule,
+            final ReactiveJwtDecoder clientJwtDecoder) {
 
         final String pathMatchers = clientAccessRule.pathMatchers();
         final String clientId = clientAccessRule.clientId();
         final String issuerUri = clientAccessRule.jwt().issuerUri();
         final String jwkSetUri = clientAccessRule.jwt().jwkSetUri();
-
-        final NimbusReactiveJwtDecoder jwtDecoder = NimbusReactiveJwtDecoder
-                .withJwkSetUri(jwkSetUri)
-                .build();
-
-        jwtDecoder.setJwtValidator(
-                JwtValidators.createDefaultWithIssuer(issuerUri));
 
         http
                 .securityMatcher(ServerWebExchangeMatchers.pathMatchers(pathMatchers))
@@ -200,7 +196,7 @@ public class SecurityConfiguration {
                                         auth, clientId, pathMatchers))))
                 .csrf(ServerHttpSecurity.CsrfSpec::disable)
                 .oauth2ResourceServer(oauth2 -> oauth2
-                        .jwt(jwt -> jwt.jwtDecoder(jwtDecoder)));
+                        .jwt(jwt -> jwt.jwtDecoder(clientJwtDecoder)));
 
         log.info("Initialized client-specific SecurityWebFilterChain [pathMatchers={}, clientId={}, issuerUri={}, jwkSetUri={}]",
                 pathMatchers, clientId, issuerUri, jwkSetUri);
@@ -231,6 +227,40 @@ public class SecurityConfiguration {
     }
 
     /**
+     * Factory for creating JWT decoders for client-specific access rules.
+     */
+    @FunctionalInterface
+    public interface ClientJwtDecoderFactory {
+
+        /**
+         * Creates a JWT decoder for the given client access rule.
+         *
+         * @param rule the client-specific access rule
+         * @return the configured JWT decoder
+         */
+        ReactiveJwtDecoder create(ResourceserverProperties.ClientAccessRules rule);
+    }
+
+    /**
+     * Provides a factory for JWT decoders with client-specific issuer and JWK set configuration.
+     *
+     * @return the JWT decoder factory
+     */
+    @Bean
+    public ClientJwtDecoderFactory clientJwtDecoderFactory() {
+        return rule -> {
+            final NimbusReactiveJwtDecoder decoder = NimbusReactiveJwtDecoder
+                    .withJwkSetUri(rule.jwt().jwkSetUri())
+                    .build();
+
+            decoder.setJwtValidator(
+                    JwtValidators.createDefaultWithIssuer(rule.jwt().issuerUri()));
+
+            return decoder;
+        };
+    }
+
+    /**
      * Registers a separate security filter chain for each configured client access rule.
      */
     static class ClientAccessRulesRegistrar implements BeanRegistrar {
@@ -250,7 +280,8 @@ public class SecurityConfiguration {
                                 .order(3)
                                 .supplier(context -> createClientFilterChain(
                                         context.bean(ServerHttpSecurity.class),
-                                        rule)));
+                                        rule,
+                                        context.bean(ClientJwtDecoderFactory.class).create(rule))));
             });
         }
     }
