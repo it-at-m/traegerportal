@@ -47,9 +47,10 @@ import org.wiremock.spring.EnableWireMock;
 class EgovforValidierungsEaiStammdatenRouteWireMockTest {
 
     public static final String PATH_SEARCH_TRAEGER = "/clients/egovfor-validierungs-eai/search/traeger";
-    public static final String PATH_SEARCH_EINRICHTUNGEN_FOR_TRAEGER = "/clients/egovfor-validierungs-eai/search/einrichtung";
-    public static final String PATH_SEARCH_ANSPRECHPARTNER_FOR_TRAEGER = "/clients/egovfor-validierungs-eai/search/ansprechpartner";
+    public static final String PATH_SEARCH_EINRICHTUNGEN_FOR_TRAEGER = "/clients/egovfor-validierungs-eai/search/einrichtungen";
+    public static final String PATH_SEARCH_ANSPRECHPARTNER_FOR_TRAEGER = "/clients/egovfor-validierungs-eai/search/traegeransprechpartner";
     public static final String QUERY_PARAM_UNTERNEHMENSKONTO_ID = "unternehmenskontoId";
+    public static final String QUERY_PARAM_ID = "id";
     public static final String UNTERNEHMENSKONTO_ID = "7f3b2a91-8c4d-4e62-a5b7-19d6f0c83e24";
 
     @Autowired
@@ -104,7 +105,7 @@ class EgovforValidierungsEaiStammdatenRouteWireMockTest {
                 .uri(uriBuilder -> uriBuilder
                         .path(PATH_SEARCH_EINRICHTUNGEN_FOR_TRAEGER)
                         .queryParam(QUERY_PARAM_UNTERNEHMENSKONTO_ID, UNTERNEHMENSKONTO_ID)
-                        .queryParam("einrichtungId", 1337)
+                        .queryParam(QUERY_PARAM_ID, 1337)
                         .build())
                 .headers(oauthSecurityMockConfiguration::addFrontendBearerAuth)
                 .exchange()
@@ -121,7 +122,7 @@ class EgovforValidierungsEaiStammdatenRouteWireMockTest {
                 .uri(uriBuilder -> uriBuilder
                         .path(PATH_SEARCH_EINRICHTUNGEN_FOR_TRAEGER)
                         .queryParam(QUERY_PARAM_UNTERNEHMENSKONTO_ID, UNTERNEHMENSKONTO_ID)
-                        .queryParam("einrichtungId", 1337)
+                        .queryParam(QUERY_PARAM_ID, 1337)
                         .build())
                 .exchange()
                 .expectStatus().isEqualTo(HttpStatus.UNAUTHORIZED);
@@ -133,7 +134,7 @@ class EgovforValidierungsEaiStammdatenRouteWireMockTest {
                 .get()
                 .uri(uriBuilder -> uriBuilder
                         .path(PATH_SEARCH_EINRICHTUNGEN_FOR_TRAEGER)
-                        .queryParam("einrichtungId", 1337)
+                        .queryParam(QUERY_PARAM_ID, 1337)
                         .build())
                 .headers(oauthSecurityMockConfiguration::addFrontendBearerAuth)
                 .exchange()
@@ -147,7 +148,7 @@ class EgovforValidierungsEaiStammdatenRouteWireMockTest {
                 .uri(uriBuilder -> uriBuilder
                         .path(PATH_SEARCH_ANSPRECHPARTNER_FOR_TRAEGER)
                         .queryParam(QUERY_PARAM_UNTERNEHMENSKONTO_ID, UNTERNEHMENSKONTO_ID)
-                        .queryParam("ansprechpartnerId", 456_489)
+                        .queryParam(QUERY_PARAM_ID, 456_489)
                         .build())
                 .headers(oauthSecurityMockConfiguration::addFrontendBearerAuth)
                 .exchange()
@@ -164,7 +165,7 @@ class EgovforValidierungsEaiStammdatenRouteWireMockTest {
                 .uri(uriBuilder -> uriBuilder
                         .path(PATH_SEARCH_ANSPRECHPARTNER_FOR_TRAEGER)
                         .queryParam(QUERY_PARAM_UNTERNEHMENSKONTO_ID, UNTERNEHMENSKONTO_ID)
-                        .queryParam("ansprechpartnerId", 456_489)
+                        .queryParam(QUERY_PARAM_ID, 456_489)
                         .build())
                 .exchange()
                 .expectStatus().isEqualTo(HttpStatus.UNAUTHORIZED);
@@ -176,7 +177,7 @@ class EgovforValidierungsEaiStammdatenRouteWireMockTest {
                 .get()
                 .uri(uriBuilder -> uriBuilder
                         .path(PATH_SEARCH_ANSPRECHPARTNER_FOR_TRAEGER)
-                        .queryParam("ansprechpartnerId", 456_489)
+                        .queryParam(QUERY_PARAM_ID, 456_489)
                         .build())
                 .headers(oauthSecurityMockConfiguration::addFrontendBearerAuth)
                 .exchange()

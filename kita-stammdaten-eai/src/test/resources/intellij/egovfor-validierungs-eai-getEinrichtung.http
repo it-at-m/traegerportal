@@ -1,3 +1,3 @@
-GET http://localhost:8083/clients/egovfor-validierungs-eai/search/einrichtung?
-    unternehmenskontoId={{UNTERNEHMENSKONTO_ID}}&einrichtungId={{EINRICHTUNG_ID}}
+GET http://localhost:8083/clients/egovfor-validierungs-eai/search/einrichtungen?
+    unternehmenskontoId={{UNTERNEHMENSKONTO_ID}}&id={{EINRICHTUNG_ID}}
 Authorization: Bearer {{$auth.token("keycloak")}}

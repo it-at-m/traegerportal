@@ -105,10 +105,10 @@ spring:
                   args:
                     prefix: ${adapter.einrichtungsverwaltung.prefix-path}
 
-            - id: egovfor-einrichtung
+            - id: egovfor-einrichtungen
               uri: ${adapter.einrichtungsverwaltung.base-url}
               predicates:
-                - Path=/clients/egovfor-validierungs-eai/search/einrichtung
+                - Path=/clients/egovfor-validierungs-eai/search/einrichtungen
                 - Method=GET
               filters:
                 - name: RewriteQueryParamWithTraegerId
@@ -117,7 +117,7 @@ spring:
                     targetQueryParam: traegerId
                 - name: RewriteQueryParamsToPath
                   args:
-                    targetPath: /traeger/{traegerId}/einrichtungen/{einrichtungId}
+                    targetPath: /traeger/{traegerId}/einrichtungen/{id}
                 - name: RemoveRequestHeader
                   args:
                     name: Origin
@@ -126,10 +126,10 @@ spring:
                   args:
                     prefix: ${adapter.einrichtungsverwaltung.prefix-path}
 
-            - id: egovfor-ansprechpartner
+            - id: egovfor-traegeransprechpartner
               uri: ${adapter.einrichtungsverwaltung.base-url}
               predicates:
-                - Path=/clients/egovfor-validierungs-eai/search/ansprechpartner
+                - Path=/clients/egovfor-validierungs-eai/search/traegeransprechpartner
                 - Method=GET
               filters:
                 - name: RewriteQueryParamWithTraegerId
@@ -138,7 +138,7 @@ spring:
                     targetQueryParam: traegerId
                 - name: RewriteQueryParamsToPath
                   args:
-                    targetPath: /traeger/{traegerId}/ansprechpartner/{ansprechpartnerId}
+                    targetPath: /traeger/{traegerId}/ansprechpartner/{id}
                 - name: RemoveRequestHeader
                   args:
                     name: Origin
