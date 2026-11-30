@@ -102,6 +102,19 @@ public class RewriteQueryParamsToPathGatewayFilterFactory extends AbstractGatewa
             return Mono.error(new ResponseStatusException(HttpStatus.BAD_REQUEST, message));
         }
 
+        // reject values that change the path structure when expanded
+        final List<String> invalidParams = requiredParams.stream()
+                .filter(p -> {
+                    final String value = queryParams.get(p);
+                    return value.contains("/") || ".".equals(value) || "..".equals(value);
+                })
+                .toList();
+
+        if (!invalidParams.isEmpty()) {
+            final String message = "Invalid parameters [parameters = %s]".formatted(invalidParams);
+            return Mono.error(new ResponseStatusException(HttpStatus.BAD_REQUEST, message));
+        }
+
         // replace path variables with query parameter values
         final String newPath = pathTemplate.expand(queryParams).getRawPath();
 

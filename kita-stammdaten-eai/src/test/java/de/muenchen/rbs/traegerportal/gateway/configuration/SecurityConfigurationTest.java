@@ -24,7 +24,8 @@ package de.muenchen.rbs.traegerportal.gateway.configuration;
 
 import de.muenchen.rbs.traegerportal.gateway.OAuthSecurityMockConfiguration;
 import de.muenchen.rbs.traegerportal.gateway.TestConstants;
-import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.micrometer.metrics.test.autoconfigure.AutoConfigureMetrics;
 import org.springframework.boot.micrometer.tracing.test.autoconfigure.AutoConfigureTracing;
@@ -43,64 +44,33 @@ class SecurityConfigurationTest {
     @Autowired
     private WebTestClient webTestClient;
 
-    // TODO: Discuss
-    //    @Test
-    //    void accessSecuredResourceRootThenUnauthorized() {
-    //        webTestClient.get().uri("/").exchange().expectStatus().isUnauthorized();
-    //    }
-
-    @Test
-    void accessSecuredMeinTraegerThenUnauthorized() {
-        webTestClient.get().uri("/meintraeger").exchange().expectStatus().isUnauthorized();
+    @ParameterizedTest
+    @CsvSource(
+        {
+                "/",
+                "/meintraeger",
+                "/meintraeger/einrichtungen",
+                "/meinevorgaenge",
+                "/clients/egovfor-validierungs-eai/search/traeger",
+                "/clients/egovfor-validierungs-eai/search/einrichtung",
+                "/clients/egovfor-validierungs-eai/search/ansprechpartner"
+        }
+    )
+    void accessSecuredResourceThenUnauthorized(String path) {
+        webTestClient.get().uri(path).exchange().expectStatus().isUnauthorized();
     }
 
-    @Test
-    void accessSecuredMeinTraegerEinrichtungenThenUnauthorized() {
-        webTestClient.get().uri("/meintraeger/einrichtungen").exchange().expectStatus().isUnauthorized();
-    }
-
-    @Test
-    void accessSecuredMeineVorgaengeThenUnauthorized() {
-        webTestClient.get().uri("/meinevorgaenge").exchange().expectStatus().isUnauthorized();
-    }
-
-    @Test
-    void accessSecuredEgovValidierungsEaiSearchTraegerThenUnauthorized() {
-        webTestClient.get().uri("/clients/egovfor-validierungs-eai/search/traeger").exchange().expectStatus().isUnauthorized();
-    }
-
-    @Test
-    void accessSecuredEgovValidierungsEaiSearchEinrichtungThenUnauthorized() {
-        webTestClient.get().uri("/clients/egovfor-validierungs-eai/search/einrichtung").exchange().expectStatus().isUnauthorized();
-    }
-
-    @Test
-    void accessSecuredEgovValidierungsEaiSearchAnsprechpartnerThenUnauthorized() {
-        webTestClient.get().uri("/clients/egovfor-validierungs-eai/search/ansprechpartner").exchange().expectStatus().isUnauthorized();
-    }
-
-    @Test
-    void accessUnsecuredResourceActuatorHealthThenOk() {
-        webTestClient.get().uri("/actuator/health").exchange().expectStatus().isOk();
-    }
-
-    @Test
-    void accessUnsecuredResourceActuatorHealthLivenessThenOk() {
-        webTestClient.get().uri("/actuator/health/liveness").exchange().expectStatus().isOk();
-    }
-
-    @Test
-    void accessUnsecuredResourceActuatorHealthReadinessThenOk() {
-        webTestClient.get().uri("/actuator/health/readiness").exchange().expectStatus().isOk();
-    }
-
-    @Test
-    void accessUnsecuredResourceActuatorInfoThenOk() {
-        webTestClient.get().uri("/actuator/info").exchange().expectStatus().isOk();
-    }
-
-    @Test
-    void accessUnsecuredResourceActuatorMetricsThenOk() {
-        webTestClient.get().uri("/actuator/metrics").exchange().expectStatus().isOk();
+    @ParameterizedTest
+    @CsvSource(
+        {
+                "/actuator/health",
+                "/actuator/health/liveness",
+                "/actuator/health/readiness",
+                "/actuator/info",
+                "/actuator/metrics"
+        }
+    )
+    void accessUnsecuredResourceThenOk(String path) {
+        webTestClient.get().uri(path).exchange().expectStatus().isOk();
     }
 }

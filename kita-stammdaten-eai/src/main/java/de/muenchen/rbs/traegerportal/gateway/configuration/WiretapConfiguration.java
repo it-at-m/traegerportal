@@ -30,12 +30,15 @@ import org.springframework.context.annotation.Profile;
 import reactor.netty.transport.logging.AdvancedByteBufFormat;
 
 /**
- * Enables textual HTTP client wiretap logging when the {@code wiretap} profile is active.
+ * Enables textual HTTP client wiretap logging only when both the {@code local} and {@code wiretap}
+ * profiles are active. For local development only: outbound
+ * wiretap logs may expose backend bearer tokens in Authorization headers. Do not enable wiretap
+ * with production credentials or share the resulting logs.
  *
  * @author felix.haala
  */
 @Configuration
-@Profile("wiretap")
+@Profile("local & wiretap")
 public class WiretapConfiguration {
 
     /**

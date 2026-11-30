@@ -26,14 +26,21 @@ import java.time.Duration;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.jspecify.annotations.NonNull;
+import org.springframework.beans.factory.BeanRegistrar;
+import org.springframework.beans.factory.BeanRegistry;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.context.properties.bind.Bindable;
+import org.springframework.boot.context.properties.bind.Binder;
 import org.springframework.boot.session.autoconfigure.SessionProperties;
 import org.springframework.boot.session.autoconfigure.SessionTimeout;
 import org.springframework.boot.web.server.autoconfigure.ServerProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Import;
 import org.springframework.context.annotation.Profile;
 import org.springframework.core.annotation.Order;
+import org.springframework.core.env.Environment;
 import org.springframework.http.HttpMethod;
 import org.springframework.security.authorization.AuthorizationDecision;
 import org.springframework.security.config.Customizer;
@@ -49,6 +56,7 @@ import org.springframework.security.web.server.util.matcher.ServerWebExchangeMat
 @Configuration
 @Profile("!no-security")
 @RequiredArgsConstructor
+@Import(SecurityConfiguration.ClientAccessRulesRegistrar.class)
 public class SecurityConfiguration {
 
     private final SessionTimeout sessionTimeout;
@@ -96,57 +104,6 @@ public class SecurityConfiguration {
     }
 
     @Bean
-    @Order(3)
-    public SecurityWebFilterChain clientAccessRulesFilterChain(
-            final ServerHttpSecurity http,
-            final ResourceserverProperties resourceserverProperties) {
-
-        resourceserverProperties.clientAccessRules().forEach(clientEndpoint -> {
-            final String pathMatchers = clientEndpoint.pathMatchers();
-            final String clientId = clientEndpoint.clientId();
-            final String issuerUri = clientEndpoint.jwt().issuerUri();
-            final String jwkSetUri = clientEndpoint.jwt().jwkSetUri();
-
-            final NimbusReactiveJwtDecoder jwtDecoder = NimbusReactiveJwtDecoder
-                    .withJwkSetUri(jwkSetUri)
-                    .build();
-
-            jwtDecoder.setJwtValidator(
-                    JwtValidators.createDefaultWithIssuer(issuerUri));
-
-            http
-                    .securityMatcher(ServerWebExchangeMatchers.pathMatchers(
-                            pathMatchers))
-                    .authorizeExchange(exchanges -> exchanges
-                            .anyExchange()
-                            .access((authentication, _) -> authentication
-                                    .map(auth -> checkClientAuthorization(auth, clientId, pathMatchers))))
-                    .csrf(ServerHttpSecurity.CsrfSpec::disable)
-                    .oauth2ResourceServer(oauth2 -> oauth2
-                            .jwt(jwt -> jwt.jwtDecoder(jwtDecoder)));
-
-            log.info("Initialized client-specific SecurityWebFilterChain [pathMatchers={}, clientId={}, issuerUri={}, jwkSetUri={}]",
-                    pathMatchers, clientId, issuerUri, jwkSetUri);
-        });
-
-        return http.build();
-    }
-
-    private static AuthorizationDecision checkClientAuthorization(
-            final Authentication auth,
-            final String allowedClientId,
-            final String pathMatchers) {
-        if (auth instanceof JwtAuthenticationToken jwtAuth) {
-            final String clientId = jwtAuth.getToken().getClaimAsString("client_id");
-            final boolean allowed = allowedClientId.equals(clientId);
-            log.debug("Client authorization checked [clientId={}, pathMatchers={}, allowed={}]", clientId, pathMatchers, allowed);
-            return new AuthorizationDecision(allowed);
-        }
-        log.debug("Client authorization denied: Unexpected authentication type [allowedClientId={}, pathMatchers={}]", allowedClientId, pathMatchers);
-        return new AuthorizationDecision(false);
-    }
-
-    @Bean
     @Order(4)
     public SecurityWebFilterChain actuatorFilterChain(final ServerHttpSecurity http) {
         // TODO: Discuss
@@ -173,6 +130,20 @@ public class SecurityConfiguration {
         return http.build();
     }
 
+    @Bean
+    @Order(5)
+    public SecurityWebFilterChain fallbackFilterChain(final ServerHttpSecurity http) {
+        http
+                .authorizeExchange(exchanges -> exchanges
+                        .anyExchange().authenticated())
+                .csrf(ServerHttpSecurity.CsrfSpec::disable)
+                .oauth2ResourceServer(oauth2 -> oauth2
+                        .jwt(Customizer.withDefaults()));
+
+        log.info("Initialized SecurityWebFilterChain for unmatched exchanges");
+        return http.build();
+    }
+
     /**
      * Returns the session timeout determined by Spring Boot.
      * <p>
@@ -195,5 +166,92 @@ public class SecurityConfiguration {
             throw new IllegalStateException("Unable to determine the session timeout.");
         }
         return timeout;
+    }
+
+    /**
+     * Creates a security filter chain for a client-specific access rule.
+     *
+     * @param http the HTTP security builder
+     * @param clientAccessRule the client-specific access rule
+     * @return the configured security filter chain
+     */
+    private static SecurityWebFilterChain createClientFilterChain(
+            final ServerHttpSecurity http,
+            final ResourceserverProperties.ClientAccessRules clientAccessRule) {
+
+        final String pathMatchers = clientAccessRule.pathMatchers();
+        final String clientId = clientAccessRule.clientId();
+        final String issuerUri = clientAccessRule.jwt().issuerUri();
+        final String jwkSetUri = clientAccessRule.jwt().jwkSetUri();
+
+        final NimbusReactiveJwtDecoder jwtDecoder = NimbusReactiveJwtDecoder
+                .withJwkSetUri(jwkSetUri)
+                .build();
+
+        jwtDecoder.setJwtValidator(
+                JwtValidators.createDefaultWithIssuer(issuerUri));
+
+        http
+                .securityMatcher(ServerWebExchangeMatchers.pathMatchers(pathMatchers))
+                .authorizeExchange(exchanges -> exchanges
+                        .anyExchange()
+                        .access((authentication, _) -> authentication
+                                .map(auth -> checkClientAuthorization(
+                                        auth, clientId, pathMatchers))))
+                .csrf(ServerHttpSecurity.CsrfSpec::disable)
+                .oauth2ResourceServer(oauth2 -> oauth2
+                        .jwt(jwt -> jwt.jwtDecoder(jwtDecoder)));
+
+        log.info("Initialized client-specific SecurityWebFilterChain [pathMatchers={}, clientId={}, issuerUri={}, jwkSetUri={}]",
+                pathMatchers, clientId, issuerUri, jwkSetUri);
+
+        return http.build();
+    }
+
+    /**
+     * Checks whether the JWT client ID matches the allowed client ID.
+     *
+     * @param auth the authentication to check
+     * @param allowedClientId the allowed client ID
+     * @param pathMatchers the path pattern used for logging
+     * @return the authorization decision
+     */
+    private static AuthorizationDecision checkClientAuthorization(
+            final Authentication auth,
+            final String allowedClientId,
+            final String pathMatchers) {
+        if (auth instanceof JwtAuthenticationToken jwtAuth) {
+            final String clientId = jwtAuth.getToken().getClaimAsString("client_id");
+            final boolean allowed = allowedClientId.equals(clientId);
+            log.debug("Client authorization checked [clientId={}, pathMatchers={}, allowed={}]", clientId, pathMatchers, allowed);
+            return new AuthorizationDecision(allowed);
+        }
+        log.debug("Client authorization denied: Unexpected authentication type [allowedClientId={}, pathMatchers={}]", allowedClientId, pathMatchers);
+        return new AuthorizationDecision(false);
+    }
+
+    /**
+     * Registers a separate security filter chain for each configured client access rule.
+     */
+    static class ClientAccessRulesRegistrar implements BeanRegistrar {
+
+        @Override
+        public void register(final @NonNull BeanRegistry registry, final @NonNull Environment env) {
+
+            final var rules = Binder.get(env)
+                    .bind("resourceserver.client-access-rules",
+                            Bindable.listOf(ResourceserverProperties.ClientAccessRules.class))
+                    .orElse(List.of());
+
+            rules.forEach(rule -> {
+                registry.registerBean(
+                        SecurityWebFilterChain.class,
+                        spec -> spec
+                                .order(3)
+                                .supplier(context -> createClientFilterChain(
+                                        context.bean(ServerHttpSecurity.class),
+                                        rule)));
+            });
+        }
     }
 }
