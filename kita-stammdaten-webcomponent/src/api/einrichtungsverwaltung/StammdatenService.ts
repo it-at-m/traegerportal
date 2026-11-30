@@ -1,6 +1,5 @@
 import { getAPIBaseURL } from "@/util/constants";
 
-
 export default class StammdatenService {
   getTraeger(token: string): Promise<Response> {
     const url = getAPIBaseURL() + "/traegerportal/meintraeger";
