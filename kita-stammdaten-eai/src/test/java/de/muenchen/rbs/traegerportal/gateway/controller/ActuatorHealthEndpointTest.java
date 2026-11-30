@@ -13,14 +13,16 @@ import org.springframework.test.web.reactive.server.WebTestClient;
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @ActiveProfiles(SPRING_TEST_PROFILE)
 @Import(OAuthSecurityMockConfiguration.class)
-class ActuatorInfoEndpointTest {
+class ActuatorHealthEndpointTest {
 
     @Autowired
     private WebTestClient webTestClient;
 
     @Test
     void actuatorInfo() {
-        webTestClient.get().uri("/actuator/info").exchange()
+        webTestClient.get()
+                .uri("/actuator/health")
+                .exchange()
                 .expectStatus().isOk();
     }
 

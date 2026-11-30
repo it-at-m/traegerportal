@@ -1,0 +1,30 @@
+{
+  "id": 1337,
+  "name": "Reuber UG",
+  "adresse": {
+    "strasse": "Im Winkel",
+    "hausnummer": "86",
+    "adresszusatz": "s",
+    "adresszusatz2": "qgsdsqvumb",
+    "plz": "55821",
+    "ort": "Süd Raul"
+  },
+  "merkmale": {
+    "kibigWebId": "2728351586"
+  },
+  "aktuellGueltigerStatus": {
+    "id": null,
+    "version": 0,
+    "createdBy": "nila.finke",
+    "lastModifiedBy": "martha.ritter",
+    "createdDate": "2026-06-29T11:52:31.651",
+    "lastModifiedDate": "2026-06-29T11:52:31.651",
+    "gueltigAb": "2025-08-24",
+    "gueltigBis": null,
+    "status": "IN_BETRIEB",
+    "abgeloest": false,
+    "bemerkung": "wldzxiw60jyw5mb00cp3esar2b6fukajt2byx5xf6mjzt80zv85p2o57e8afyl9",
+    "gueltigUnabhaengigVomZeitraum": true,
+    "aktuellGueltig": true
+  }
+}

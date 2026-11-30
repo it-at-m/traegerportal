@@ -1,0 +1,18 @@
+id: add and configure egovfor-validierungs-eai
+author: Default
+realm: local_realm
+changes:
+  # eogovfor-validierungs-eai
+  - addSimpleClient:
+      clientId: egovfor-validierungs-eai
+      secret: client_secret
+      publicClient: false
+
+  - updateClient:
+      clientId: egovfor-validierungs-eai
+      clientAuthenticatorType: client-secret
+      serviceAccountsEnabled: true
+      standardFlowEnabled: false
+      directAccessGrantEnabled: false
+      implicitFlowEnabled: false
+      fullScopeAllowed: false

@@ -23,7 +23,7 @@ class GlobalRequestParameterPollutionFilterTest {
 
     @Test
     void parameterPollutionAttack() {
-        final String url = "/meintraeger?parameter1=testdata_1&parameter2=testdata&parameter1=testdata_2";
+        final String url = "/traegerportal/meintraeger?parameter1=testdata_1&parameter2=testdata&parameter1=testdata_2";
 
         webTestClient
                 .get().uri(url)

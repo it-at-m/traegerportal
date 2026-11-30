@@ -20,8 +20,8 @@ export default defineConfig(({ mode }) => {
     server: {
       port: 8082,
       proxy: {
-        "/meintraeger": "http://localhost:8083",
-        "/meinevorgaenge": "http://localhost:8083",
+        "/traegerportal/meintraeger": "http://localhost:8083",
+        "/traegerportal/meinevorgaenge": "http://localhost:8083",
         "/actuator": "http://localhost:8083",
         "/clients": "http://localhost:8083",
       },
