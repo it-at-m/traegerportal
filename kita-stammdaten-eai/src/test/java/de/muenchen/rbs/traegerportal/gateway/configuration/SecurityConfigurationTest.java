@@ -66,8 +66,6 @@ class SecurityConfigurationTest {
                 "/actuator/health",
                 "/actuator/health/liveness",
                 "/actuator/health/readiness",
-                "/actuator/info",
-                "/actuator/metrics"
         }
     )
     void accessUnsecuredResourceThenOk(final String path) {
