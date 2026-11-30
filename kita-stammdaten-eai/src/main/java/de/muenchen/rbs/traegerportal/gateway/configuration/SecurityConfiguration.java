@@ -71,6 +71,7 @@ public class SecurityConfiguration {
                         "/webcomponents/**"))
                 .authorizeExchange(exchanges -> exchanges
                         .anyExchange().permitAll())
+                // CSRF protection is not required for public endpoints serving static web components
                 .csrf(ServerHttpSecurity.CsrfSpec::disable);
 
         log.info("Initialized SecurityWebFilterChain for public webcomponents");
@@ -96,6 +97,7 @@ public class SecurityConfiguration {
                 .authorizeExchange(exchanges -> exchanges
                         .pathMatchers(HttpMethod.OPTIONS).permitAll()
                         .anyExchange().authenticated())
+                // CSRF protection is not required because authentication relies exclusively on bearer tokens explicitly sent by the frontend in the Authorization header, not on cookies
                 .csrf(ServerHttpSecurity.CsrfSpec::disable)
                 .oauth2ResourceServer(oauth2 -> oauth2
                         .jwt(Customizer.withDefaults()));
@@ -124,8 +126,8 @@ public class SecurityConfiguration {
                 "/actuator/sbom/application"))
                 .authorizeExchange(exchanges -> exchanges
                         .anyExchange().permitAll())
-                .csrf(ServerHttpSecurity.CsrfSpec::disable)
-                .cors(ServerHttpSecurity.CorsSpec::disable);
+                // CSRF protection is not required for public read-only monitoring and health endpoints
+                .csrf(ServerHttpSecurity.CsrfSpec::disable);
 
         log.info("Initialized SecurityWebFilterChain for public Actuator endpoints");
         return http.build();
@@ -137,6 +139,7 @@ public class SecurityConfiguration {
         http
                 .authorizeExchange(exchanges -> exchanges
                         .anyExchange().authenticated())
+                // CSRF protection is not required because unmatched requests are authenticated exclusively using bearer tokens in the Authorization header, not session cookies.
                 .csrf(ServerHttpSecurity.CsrfSpec::disable)
                 .oauth2ResourceServer(oauth2 -> oauth2
                         .jwt(Customizer.withDefaults()));
@@ -194,6 +197,7 @@ public class SecurityConfiguration {
                         .access((authentication, _) -> authentication
                                 .map(auth -> checkClientAuthorization(
                                         auth, clientId, pathMatchers))))
+                // CSRF protection is not required for machine-to-machine communication using explicitly supplied bearer tokens without cookie-based authentication
                 .csrf(ServerHttpSecurity.CsrfSpec::disable)
                 .oauth2ResourceServer(oauth2 -> oauth2
                         .jwt(jwt -> jwt.jwtDecoder(clientJwtDecoder)));
