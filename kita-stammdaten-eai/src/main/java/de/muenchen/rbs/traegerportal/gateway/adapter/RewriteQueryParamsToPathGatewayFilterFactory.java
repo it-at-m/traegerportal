@@ -106,7 +106,7 @@ public class RewriteQueryParamsToPathGatewayFilterFactory extends AbstractGatewa
         final List<String> invalidParams = requiredParams.stream()
                 .filter(p -> {
                     final String value = queryParams.get(p);
-                    return value.contains("/") || ".".equals(value) || "..".equals(value);
+                    return value == null || value.contains("/") || ".".equals(value) || "..".equals(value);
                 })
                 .toList();
 

@@ -61,7 +61,7 @@ class EgovforValidierungsEaiStammdatenRouteWireMockTest {
                 .get()
                 .uri(uriBuilder -> uriBuilder
                         .path(PATH_SEARCH_TRAEGER)
-                        .queryParam("unternehmenskontoId", 32443223)
+                        .queryParam("unternehmenskontoId", "7f3b2a91-8c4d-4e62-a5b7-19d6f0c83e24")
                         .build())
                 .headers(oauthSecurityMockConfiguration::addFrontendBearerAuth)
                 .exchange()
@@ -89,7 +89,7 @@ class EgovforValidierungsEaiStammdatenRouteWireMockTest {
                 .get()
                 .uri(uriBuilder -> uriBuilder
                         .path(PATH_SEARCH_TRAEGER)
-                        .queryParam("unternehmenskontoId", 32443223)
+                        .queryParam("unternehmenskontoId", "7f3b2a91-8c4d-4e62-a5b7-19d6f0c83e24")
                         .build())
                 .exchange()
                 .expectStatus().isEqualTo(HttpStatus.UNAUTHORIZED);
@@ -101,7 +101,7 @@ class EgovforValidierungsEaiStammdatenRouteWireMockTest {
                 .get()
                 .uri(uriBuilder -> uriBuilder
                         .path(PATH_SEARCH_EINRICHTUNGEN_FOR_TRAEGER)
-                        .queryParam("unternehmenskontoId", 32443223)
+                        .queryParam("unternehmenskontoId", "7f3b2a91-8c4d-4e62-a5b7-19d6f0c83e24")
                         .queryParam("einrichtungId", 1337)
                         .build())
                 .headers(oauthSecurityMockConfiguration::addFrontendBearerAuth)
@@ -118,7 +118,7 @@ class EgovforValidierungsEaiStammdatenRouteWireMockTest {
                 .get()
                 .uri(uriBuilder -> uriBuilder
                         .path(PATH_SEARCH_EINRICHTUNGEN_FOR_TRAEGER)
-                        .queryParam("unternehmenskontoId", 32443223)
+                        .queryParam("unternehmenskontoId", "7f3b2a91-8c4d-4e62-a5b7-19d6f0c83e24")
                         .queryParam("einrichtungId", 1337)
                         .build())
                 .exchange()
@@ -144,7 +144,7 @@ class EgovforValidierungsEaiStammdatenRouteWireMockTest {
                 .get()
                 .uri(uriBuilder -> uriBuilder
                         .path(PATH_SEARCH_ANSPRECHPARTNER_FOR_TRAEGER)
-                        .queryParam("unternehmenskontoId", 32443223)
+                        .queryParam("unternehmenskontoId", "7f3b2a91-8c4d-4e62-a5b7-19d6f0c83e24")
                         .queryParam("ansprechpartnerId", 456489)
                         .build())
                 .headers(oauthSecurityMockConfiguration::addFrontendBearerAuth)
@@ -161,7 +161,7 @@ class EgovforValidierungsEaiStammdatenRouteWireMockTest {
                 .get()
                 .uri(uriBuilder -> uriBuilder
                         .path(PATH_SEARCH_ANSPRECHPARTNER_FOR_TRAEGER)
-                        .queryParam("unternehmenskontoId", 32443223)
+                        .queryParam("unternehmenskontoId", "7f3b2a91-8c4d-4e62-a5b7-19d6f0c83e24")
                         .queryParam("ansprechpartnerId", 456489)
                         .build())
                 .exchange()

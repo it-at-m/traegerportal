@@ -60,9 +60,11 @@ public class RewritePathWithTraegerIdFromJwtGatewayFilterFactory
     private final TraegerIdApiRestService traegerIdApiRestService;
 
     /**
-     * Creates the gateway filter. Returns HTTP 401 for missing JWT authentication or required claims,
-     * HTTP 404 if no traegerId is found, HTTP 502 if the backend call fails or HTTP 400 if the request
-     * path does not match the configured prefix.
+     * Creates a gateway filter that resolves the traegerId from a JWT claim, rewrites the request path
+     * and forwards the configured JWT claims and original
+     * Authorization header. Returns HTTP 401 for missing JWT authentication or required claims, HTTP
+     * 404 if no traegerId is found, HTTP 502 if the backend call
+     * fails or HTTP 400 if the request path does not match the configured prefix.
      *
      * @param config the filter configuration
      * @return @return the gateway filter that rewrites the request path and forwards the original

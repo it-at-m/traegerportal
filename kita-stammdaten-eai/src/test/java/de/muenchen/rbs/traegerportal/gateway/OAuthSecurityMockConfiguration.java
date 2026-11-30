@@ -34,7 +34,7 @@ public class OAuthSecurityMockConfiguration {
     public static final Map<String, String> JWT_FRONTEND_DEFAULT_HEADERS = Map.of(
             JWT_KEYS_HEADERS_ALG, "none");
     public static final Map<String, String> JWT_FRONTEND_DEFAULT_CLAIMS = Map.of(
-            JWT_KEYS_CLAIMS_DATENUEBERMITTLERPSEUDONYMID, "32443223",
+            JWT_KEYS_CLAIMS_DATENUEBERMITTLERPSEUDONYMID, "7f3b2a91-8c4d-4e62-a5b7-19d6f0c83e24",
             JWT_KEYS_CLAIMS_USERNAME, "max.mustermann",
             JWT_KEYS_CLAIMS_CLIENT_ID, "max.mustermann");
 
