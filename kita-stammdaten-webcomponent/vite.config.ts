@@ -1,8 +1,14 @@
 import { fileURLToPath, URL } from "node:url";
 
+
+
 import vue from "@vitejs/plugin-vue";
 import { defineConfig } from "vite";
 import vueDevTools from "vite-plugin-vue-devtools";
+
+
+
+
 
 // https://vitejs.dev/config/
 export default defineConfig(({ mode }) => {
@@ -20,8 +26,8 @@ export default defineConfig(({ mode }) => {
     server: {
       port: 8082,
       proxy: {
-        "/meintraeger": "http://localhost:8083",
-        "/meinevorgaenge": "http://localhost:8083",
+        "/traegerportal/meintraeger": "http://localhost:8083",
+        "/traegerportal/meinevorgaenge": "http://localhost:8083",
         "/actuator": "http://localhost:8083",
         "/clients": "http://localhost:8083",
       },

@@ -41,7 +41,7 @@ spring:
             - id: webcomponents
               uri: ${adapter.webcomponents.base-url}
               predicates:
-                - Path=/webcomponents/**
+                - Path=/traegerportal/webcomponents/**
                 - Method=GET
               filters:
                 - StripPrefix=1
@@ -49,13 +49,13 @@ spring:
             - id: meintraeger
               uri: ${adapter.einrichtungsverwaltung.base-url}
               predicates:
-                - Path=/meintraeger/**
+                - Path=/traegerportal/meintraeger/**
                 - Method=GET
               filters:
                 - name: RewritePathWithTraegerIdFromJwt
                   args:
                     claimsToForwardAsHeaders: preferred_username
-                    pathPrefixToReplace: /meintraeger
+                    pathPrefixToReplace: /traegerportal/meintraeger
                     targetPathTemplateByJwtClaim: /traeger/{datenuebermittlerPseudonymId}
                 - name: RemoveRequestHeader
                   args:
@@ -68,13 +68,13 @@ spring:
             - id: meinevorgaenge
               uri: ${adapter.fallbearbeitung.base-url}
               predicates:
-                - Path=/meinevorgaenge/**
+                - Path=/traegerportal/meinevorgaenge/**
                 - Method=GET
               filters:
                 - name: RewritePathWithTraegerIdFromJwt
                   args:
                     claimsToForwardAsHeaders: preferred_username
-                    pathPrefixToReplace: /meinevorgaenge
+                    pathPrefixToReplace: /traegerportal/meinevorgaenge
                     targetPathTemplateByJwtClaim: /traeger/{datenuebermittlerPseudonymId}/vorgaenge
                 - name: RemoveRequestHeader
                   args:
@@ -159,7 +159,7 @@ resourceserver:
     issuer-uri: https://sso.muenchen.de/auth/realms/public
     jwk-set-uri: https://sso.muenchen.de/auth/realms/public/protocol/openid-connect/certs
     security-matcher:
-      path-matchers: /meintraeger/**, /meinevorgaenge/**
+      path-matchers: /traegerportal/meintraeger/**, /traegerportal/meinevorgaenge/**
   client-access-rules:
     - path-matchers: /clients/egovfor-validierungs-eai/**
       client-id: example-client

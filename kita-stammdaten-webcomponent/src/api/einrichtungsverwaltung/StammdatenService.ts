@@ -1,8 +1,9 @@
 import { getAPIBaseURL } from "@/util/constants";
 
+
 export default class StammdatenService {
   getTraeger(token: string): Promise<Response> {
-    const url = getAPIBaseURL() + "/meintraeger";
+    const url = getAPIBaseURL() + "/traegerportal/meintraeger";
 
     return fetch(url, {
       method: "GET",
@@ -17,7 +18,8 @@ export default class StammdatenService {
 
   searchEinrichtungen(token: string): Promise<Response> {
     // ignore paging for now
-    const url = getAPIBaseURL() + "/meintraeger/einrichtungen?size=999";
+    const url =
+      getAPIBaseURL() + "/traegerportal/meintraeger/einrichtungen?size=999";
 
     return fetch(url, {
       method: "GET",
@@ -31,7 +33,8 @@ export default class StammdatenService {
   }
 
   getEinrichtung(token: string, id: string): Promise<Response> {
-    const url = getAPIBaseURL() + "/meintraeger/einrichtungen/" + id;
+    const url =
+      getAPIBaseURL() + "/traegerportal/meintraeger/einrichtungen/" + id;
 
     return fetch(url, {
       method: "GET",
@@ -44,7 +47,7 @@ export default class StammdatenService {
     });
   }
   getVorgangCount(token: string): Promise<Response> {
-    const url = getAPIBaseURL() + "/meinevorgaenge/changedCount";
+    const url = getAPIBaseURL() + "/traegerportal/meinevorgaenge/changedCount";
 
     return fetch(url, {
       method: "GET",
@@ -57,7 +60,7 @@ export default class StammdatenService {
     });
   }
   getVorgaenge(token: string): Promise<Response> {
-    const url = getAPIBaseURL() + "/meinevorgaenge";
+    const url = getAPIBaseURL() + "/traegerportal/meinevorgaenge";
 
     return fetch(url, {
       method: "GET",

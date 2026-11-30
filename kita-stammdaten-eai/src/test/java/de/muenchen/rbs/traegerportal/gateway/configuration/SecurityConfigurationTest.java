@@ -48,9 +48,9 @@ class SecurityConfigurationTest {
     @CsvSource(
         {
                 "/",
-                "/meintraeger",
-                "/meintraeger/einrichtungen",
-                "/meinevorgaenge",
+                "/traegerportal/meintraeger",
+                "/traegerportal/meintraeger/einrichtungen",
+                "/traegerportal/meinevorgaenge",
                 "/clients/egovfor-validierungs-eai/search/traeger",
                 "/clients/egovfor-validierungs-eai/search/einrichtung",
                 "/clients/egovfor-validierungs-eai/search/ansprechpartner"

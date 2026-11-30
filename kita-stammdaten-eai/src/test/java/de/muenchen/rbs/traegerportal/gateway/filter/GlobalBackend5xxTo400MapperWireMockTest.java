@@ -62,7 +62,7 @@ class GlobalBackend5xxTo400MapperWireMockTest {
         @Test
         void map_503Response_to_400Response_and_do_not_pass_original_payload() {
             webTestClient
-                    .get().uri("/meintraeger")
+                    .get().uri("/traegerportal/meintraeger")
                     .headers(oauthSecurityMockConfiguration::addFrontendBearerAuth)
                     .exchange()
                     .expectStatus().isEqualTo(HttpStatus.BAD_REQUEST)
@@ -79,7 +79,7 @@ class GlobalBackend5xxTo400MapperWireMockTest {
         @Test
         void map_503Response_to_500Response_and_do_not_pass_original_payload() {
             webTestClient
-                    .get().uri("/meintraeger")
+                    .get().uri("/traegerportal/meintraeger")
                     .headers(oauthSecurityMockConfiguration::addFrontendBearerAuth)
                     .exchange()
                     .expectStatus().isEqualTo(HttpStatus.INTERNAL_SERVER_ERROR)

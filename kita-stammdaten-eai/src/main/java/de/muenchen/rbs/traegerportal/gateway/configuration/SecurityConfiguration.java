@@ -65,10 +65,9 @@ public class SecurityConfiguration {
     @Bean
     @Order(1)
     public SecurityWebFilterChain webcomponentsFilterChain(final ServerHttpSecurity http) {
-        // TODO: Discuss whether to use the "pub" prefix for publicly exposed endpoints.
         http
                 .securityMatcher(ServerWebExchangeMatchers.pathMatchers(
-                        "/webcomponents/**"))
+                        "/traegerportal/webcomponents/**"))
                 .authorizeExchange(exchanges -> exchanges
                         .anyExchange().permitAll())
                 // CSRF protection is not required for public endpoints serving static web components
@@ -109,21 +108,10 @@ public class SecurityConfiguration {
     @Bean
     @Order(4)
     public SecurityWebFilterChain actuatorFilterChain(final ServerHttpSecurity http) {
-        // TODO: Discuss
-        //   "/api/*/actuator/info"
-        //   "/actuator/info"
-        //   "/actuator/metrics"
-        //   "/actuator/sbom"
-        //   "/actuator/sbom/application"
         http.securityMatcher(ServerWebExchangeMatchers.pathMatchers(
-                "/api/*/actuator/info",
                 "/actuator/health",
                 "/actuator/health/liveness",
-                "/actuator/health/readiness",
-                "/actuator/info",
-                "/actuator/metrics",
-                "/actuator/sbom",
-                "/actuator/sbom/application"))
+                "/actuator/health/readiness"))
                 .authorizeExchange(exchanges -> exchanges
                         .anyExchange().permitAll())
                 // CSRF protection is not required for public read-only monitoring and health endpoints

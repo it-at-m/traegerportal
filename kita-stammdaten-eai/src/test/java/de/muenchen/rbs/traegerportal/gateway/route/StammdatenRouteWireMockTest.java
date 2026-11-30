@@ -48,9 +48,9 @@ import org.wiremock.spring.EnableWireMock;
 @Import(OAuthSecurityMockConfiguration.class)
 class StammdatenRouteWireMockTest {
 
-    public static final String PATH_MEIN_TRAEGER = "/meintraeger";
-    public static final String PATH_EINRICHTUNGEN_FOR_MEIN_TRAEGER = "/meintraeger/einrichtungen";
-    public static final String PATH_MEINE_VORGAENGE = "/meinevorgaenge";
+    public static final String PATH_MEIN_TRAEGER = "/traegerportal/meintraeger";
+    public static final String PATH_EINRICHTUNGEN_FOR_MEIN_TRAEGER = "/traegerportal/meintraeger/einrichtungen";
+    public static final String PATH_MEINE_VORGAENGE = "/traegerportal/meinevorgaenge";
 
     @Autowired
     private OAuthSecurityMockConfiguration oauthSecurityMockConfiguration;
