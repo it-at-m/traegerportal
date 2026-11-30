@@ -44,7 +44,7 @@ spring:
                 - Path=/traegerportal/webcomponents/**
                 - Method=GET
               filters:
-                - StripPrefix=1
+                - StripPrefix=2
 
             - id: meintraeger
               uri: ${adapter.einrichtungsverwaltung.base-url}
