@@ -4,6 +4,7 @@ import type { VorgangsstatusDTO } from "./VorgaengeDTO";
 import VorgaengeDTO from "./VorgaengeDTO";
 
 export default class VorgangDTO extends VorgaengeDTO {
+  // TODO: später richtige Werte einsetzen
   payload: object;
 
   constructor(
