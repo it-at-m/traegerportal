@@ -34,7 +34,7 @@
         <template #intro-content>
           <div>
             <b
-              :class="`einrichtung-status ${einrichtung?.aktuellGueltigerStatus?.status}`"
+              :class="`status-chip ${einrichtung?.aktuellGueltigerStatus?.status}`"
             >
               {{
                 formatEinrichtungsstatus(einrichtung?.aktuellGueltigerStatus)
@@ -244,7 +244,7 @@ const hasLink = computed(() => {
 <style>
 @import "../public/style.css";
 
-.einrichtung-status {
+.status-chip {
   border: 1px solid;
 }
 

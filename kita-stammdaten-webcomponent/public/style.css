@@ -157,7 +157,7 @@ h2 {
   width: 100%;
 }
 
-.einrichtung-status {
+.status-chip {
   display: inline-block;
   padding: 0.25em 0.75em;
   background-color: #d3d3d3;
@@ -167,14 +167,14 @@ h2 {
   margin-bottom: 0.5rem;
 }
 
-.einrichtung-status.VORPLANUNG {
+.status-chip.VORPLANUNG {
   background-color: #f9e79f; /* light yellow */
 }
 
-.einrichtung-status.VOR_BETRIEB {
+.status-chip.VOR_BETRIEB {
   background-color: #aed6f1; /* light blue */
 }
 
-.einrichtung-status.IN_BETRIEB {
+.status-chip.IN_BETRIEB {
   background-color: #a9dfbf; /* light green */
 }
