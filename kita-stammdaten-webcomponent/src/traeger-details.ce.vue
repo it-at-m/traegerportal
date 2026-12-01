@@ -116,7 +116,9 @@
                   </dl>
                 </template>
               </muc-accordion-item>
-              <span v-if="!traeger?.ansprechpartner?.length">Es sind keine Ansprechpersonen angegeben.</span>
+              <span v-if="!traeger?.ansprechpartner?.length"
+                >Es sind keine Ansprechpersonen angegeben.</span
+              >
             </template>
           </muc-accordion>
         </template>

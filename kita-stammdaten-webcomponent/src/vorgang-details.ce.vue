@@ -25,7 +25,10 @@
         label="Letzte Änderung"
         :value="formatDate(vorgang?.letzteAenderung)"
       />
-      <muc-button class="link-button" @click="scrollToAntwort">
+      <muc-button
+        class="link-button"
+        @click="scrollToAntwort"
+      >
         Antwort schreiben
         <muc-icon icon="ext-link" />
       </muc-button>
@@ -56,7 +59,7 @@
           style="width: 100%"
         >
           <h2>Beantragte Änderungen</h2>
-          <div style="height: 2000px;"></div>
+          <div style="height: 2000px"></div>
           <h2>Kommunikation</h2>
           <h2 id="antwort">Neue Nachricht</h2>
         </div>
@@ -73,13 +76,17 @@
 </template>
 
 <script setup lang="ts">
-import { MucCallout, MucSpinner, MucButton } from "@muenchen/muc-patternlab-vue";
-import MucLabelValueDisplay from "./components/MucLabelValueDisplay.vue";
+import {
+  MucButton,
+  MucCallout,
+  MucSpinner,
+} from "@muenchen/muc-patternlab-vue";
 import customIconsSprite from "@muenchen/muc-patternlab-vue/assets/icons/custom-icons.svg?raw";
 import mucIconsSprite from "@muenchen/muc-patternlab-vue/assets/icons/muc-icons.svg?raw";
 import { ref, watch } from "vue";
 
 import StammdatenService from "@/api/einrichtungsverwaltung/StammdatenService";
+import MucLabelValueDisplay from "./components/MucLabelValueDisplay.vue";
 import TraegerportalPage from "./components/TraegerportalPage.vue";
 import VorgangDTO from "./types/VorgangDTO";
 import { AuthService } from "./util/AuthService.ts";
@@ -161,10 +168,10 @@ watch(
 
 function scrollToAntwort() {
   // webcomponent shadowdom isnt directly accessible. look for tag inside shadow-dom to scroll.
-  const component = document.querySelector('vorgang-details');
+  const component = document.querySelector("vorgang-details");
   component?.shadowRoot
-    ?.querySelector('#antwort')
-    ?.scrollIntoView({ behavior: 'smooth' })
+    ?.querySelector("#antwort")
+    ?.scrollIntoView({ behavior: "smooth" });
 }
 </script>
 

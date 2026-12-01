@@ -77,8 +77,6 @@ export default class StammdatenService {
   getVorgang(token: string, id: string): Promise<Response> {
     const url = getAPIBaseURL() + "/traegerportal/meinevorgaenge/" + id;
 
-    console.log("TESTTTTT");
-
     return fetch(url, {
       method: "GET",
       mode: "cors",
