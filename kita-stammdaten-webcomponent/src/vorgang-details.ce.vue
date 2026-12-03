@@ -59,9 +59,38 @@
           style="width: 100%"
         >
           <h2>Beantragte Änderungen</h2>
-          <div></div>
+          <div>TODO</div>
           <h2>Kommunikation</h2>
+          <div v-if="kommentare?.length == 0">Keine Nachrichten vorhanden.</div>
+          <muc-accordion
+            v-else
+            id="kommentar-accordion"
+            multiple
+            :detail-page-margin="false"
+            default-item="kommentar-accordion-item-0"
+          >
+            <template #default="{ onOpen, onClose, activeItems }">
+              <muc-accordion-item
+                v-for="(kommentar, index) in kommentare"
+                :id="`kommentar-accordion-item-${index}`"
+                :key="index"
+                :header="formatAuthorCategory(kommentar.author)"
+                :active-items="activeItems"
+                @open="onOpen"
+                @close="onClose"
+              >
+                <template #subtitle>
+                  <span class="visually-hidden">Nachricht vom</span
+                  >{{ formatDateTime(kommentar.datum) }}
+                </template>
+                <template #content>
+                  <span v-html="formatMarkdown(kommentar)" />
+                </template>
+              </muc-accordion-item>
+            </template>
+          </muc-accordion>
           <h2 id="antwort">Neue Nachricht</h2>
+          <div>TODO</div>
         </div>
       </div>
       <div v-else>
@@ -77,6 +106,8 @@
 
 <script setup lang="ts">
 import {
+  MucAccordion,
+  MucAccordionItem,
   MucButton,
   MucCallout,
   MucIcon,
@@ -84,15 +115,19 @@ import {
 } from "@muenchen/muc-patternlab-vue";
 import customIconsSprite from "@muenchen/muc-patternlab-vue/assets/icons/custom-icons.svg?raw";
 import mucIconsSprite from "@muenchen/muc-patternlab-vue/assets/icons/muc-icons.svg?raw";
+import { marked } from "marked";
 import { ref, watch } from "vue";
 
 import StammdatenService from "@/api/einrichtungsverwaltung/StammdatenService";
 import MucLabelValueDisplay from "./components/MucLabelValueDisplay.vue";
 import TraegerportalPage from "./components/TraegerportalPage.vue";
+import KommentarDTO from "./types/KommentarDTO";
 import VorgangDTO from "./types/VorgangDTO";
 import { AuthService } from "./util/AuthService.ts";
 import {
+  formatAuthorCategory,
   formatDate,
+  formatDateTime,
   formatVorgangsart,
   formatVorgangsstatus,
 } from "./util/format.ts";
@@ -100,10 +135,14 @@ import {
 const { token, loggedIn } = new AuthService();
 
 const vorgang = ref<VorgangDTO>();
+const kommentare = ref<KommentarDTO[]>();
 
 const loading = ref<boolean>();
 const dataLoadingError = ref<boolean>();
-const emit = defineEmits(["loadingError", "unknownTraeger"]);
+
+const kommentareLoading = ref<boolean>();
+const kommentareLoadingError = ref<boolean>();
+const emit = defineEmits(["loadingError"]);
 
 function getVorgangId() {
   const queryString = window.location.search;
@@ -112,6 +151,10 @@ function getVorgangId() {
 
   return vorgangId;
 }
+
+const formatMarkdown = function(kommentar: KommentarDTO) {
+  return marked.parse(kommentar.text);
+};
 
 function loadVorgang(vorgangId: string | null) {
   console.debug("Loading Vorgang...");
@@ -157,11 +200,54 @@ function loadVorgang(vorgangId: string | null) {
     });
 }
 
+function loadKommentare(vorgangId: string | null) {
+  console.debug("Loading Kommentare...");
+
+  if (!token.value) {
+    console.debug("Skipping, because no token is known yet.");
+    return;
+  }
+  if (!vorgangId) {
+    console.debug("Skipping, because no vorgangId is specified.");
+    return;
+  }
+
+  kommentareLoading.value = true;
+  const service = new StammdatenService();
+  service
+    .getVorgangKommentare(token.value, vorgangId)
+    .then((resp) => {
+      if (resp.ok) {
+        resp.json().then((response: KommentarDTO[]) => {
+          kommentare.value = response;
+
+          kommentareLoadingError.value = false;
+        });
+      } else {
+        resp.text().then((errBody) => {
+          kommentareLoadingError.value = true;
+          emit("loadingError");
+          throw Error(errBody);
+        });
+      }
+    })
+    .catch((error) => {
+      kommentareLoadingError.value = true;
+      emit("loadingError");
+      console.debug(error);
+    })
+    .finally(() => {
+      kommentareLoading.value = false;
+    });
+}
+
 watch(
   token,
   (newToken) => {
     if (newToken) {
-      loadVorgang(getVorgangId());
+      const currentVorgangId = getVorgangId();
+      loadVorgang(currentVorgangId);
+      loadKommentare(currentVorgangId);
     }
   },
   { immediate: true }
@@ -181,5 +267,13 @@ function scrollToAntwort() {
 
 .status-chip {
   border: 1px solid;
+}
+
+.m-textplus__content {
+  padding-left: 1rem;
+}
+
+.m-accordion__section-button {
+  font-size: 1.25rem;
 }
 </style>

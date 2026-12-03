@@ -87,4 +87,19 @@ export default class StammdatenService {
       },
     });
   }
+
+  getVorgangKommentare(token: string, id: string): Promise<Response> {
+    const url =
+      getAPIBaseURL() + "/traegerportal/meinevorgaenge/" + id + "/kommentare";
+
+    return fetch(url, {
+      method: "GET",
+      mode: "cors",
+      credentials: "include",
+      headers: {
+        Authorization: "Bearer " + token,
+        "Content-Type": "application/json",
+      },
+    });
+  }
 }
