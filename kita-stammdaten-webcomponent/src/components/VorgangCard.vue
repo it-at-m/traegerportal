@@ -9,13 +9,13 @@
   >
     <template #content>
       <div class="statuszeile">
-        <b class="chip vorgang-status">
+        <b class="status-chip">
           {{ formatVorgangsstatus(vorgang.status) }}
         </b>
 
         <b
           v-if="vorgang.changedSinceLastExternalRead"
-          class="chip vorgang-notification"
+          class="status-chip vorgang-notification"
         >
           ungelesen
         </b>
@@ -65,22 +65,10 @@ const fullVorgangLink = computed(() => {
 </script>
 
 <style scoped>
-.chip {
-  display: inline-block;
-  padding: 0.25em 0.75em;
-  background-color: #d3d3d3;
-  border-radius: 12px;
-  white-space: nowrap;
-  user-select: none;
-}
-
-.vorgang-status {
-  background-color: #d3d3d3;
-}
-
 .vorgang-notification {
   background-color: #edae7a;
 }
+
 .statuszeile {
   display: flex;
   flex-wrap: wrap;

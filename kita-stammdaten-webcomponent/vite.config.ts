@@ -43,6 +43,7 @@ export default defineConfig(({ mode }) => {
           "einrichtung-details": "./src/einrichtung-details-webcomponent.ts",
           "vorgang-overview": "./src/vorgang-overview-webcomponent.ts",
           "vorgang-list": "./src/vorgang-list-webcomponent.ts",
+          "vorgang-details": "./src/vorgang-details-webcomponent.ts",
         },
         output: {
           entryFileNames: "entry-[name]-[hash].js",

@@ -9,9 +9,7 @@
   >
     <template #content>
       <div>
-        <b
-          :class="`einrichtung-status ${einrichtung.aktuellGueltigerStatus?.status}`"
-        >
+        <b :class="`status-chip ${einrichtung.aktuellGueltigerStatus?.status}`">
           {{ formatEinrichtungsstatus(einrichtung.aktuellGueltigerStatus) }}
         </b>
       </div>

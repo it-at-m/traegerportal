@@ -110,7 +110,6 @@ function loadTraeger() {
 watch(
   () => props.token,
   (newToken, oldToken) => {
-    console.debug("newToken: " + newToken);
     if (newToken !== oldToken) {
       loadTraeger();
     }
