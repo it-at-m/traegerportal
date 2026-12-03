@@ -4,105 +4,105 @@
   <div v-html="mucIconsSprite" />
   <!-- eslint-disable-next-line vue/no-v-html -->
   <div v-html="customIconsSprite" />
-  <traegerportal-page
-    :tagline="vorgang?.getBetreff()"
-    :title="formatVorgangsart(vorgang)"
-    :include-footer="true"
-  >
-    <template
-      v-if="loggedIn && !dataLoadingError"
-      #intro-content
+  <div v-if="loggedIn">
+    <muc-spinner
+      v-if="loading"
+      size="200px"
+      text="Lade Vorgang ..."
+    />
+    <muc-callout
+      v-else-if="dataLoadingError"
+      type="error"
+      class="container"
     >
-      <div>
-        <b :class="`status-chip ${vorgang?.status?.status}`">
-          {{ formatVorgangsstatus(vorgang?.status) }}
-        </b>
-      </div>
-      <muc-label-value-display
-        label="Aktenzeichen"
-        :value="vorgang?.aktenzeichen"
-      />
-      <muc-label-value-display
-        label="Letzte Änderung"
-        :value="formatDate(vorgang?.letzteAenderung)"
-      />
-      <muc-button
-        class="link-button"
-        @click="scrollToAntwort"
+      <template #content>
+        <p>Der Vorgang kann derzeit nicht geladen werden.</p>
+      </template>
+    </muc-callout>
+    <traegerportal-page
+      v-else
+      :tagline="vorgang?.getBetreff()"
+      :title="formatVorgangsart(vorgang)"
+      :include-footer="true"
+    >
+      <template
+        v-if="loggedIn && !dataLoadingError"
+        #intro-content
       >
-        Antwort schreiben
-        <muc-icon icon="arrow-down" />
-      </muc-button>
-    </template>
-    <template
-      v-if="loggedIn && !dataLoadingError"
-      #footer
-    >
-      TODO
-    </template>
-    <template #content>
-      <div v-if="loggedIn">
-        <muc-spinner
-          v-if="loading"
-          size="200px"
-          text="Lade Vorgang ..."
-        />
-        <muc-callout
-          v-else-if="dataLoadingError"
-          type="error"
-        >
-          <template #content>
-            <p>Der Vorgang kann derzeit nicht geladen werden.</p>
-          </template>
-        </muc-callout>
-        <div
-          v-else
-          style="width: 100%"
-        >
-          <h2>Beantragte Änderungen</h2>
-          <div>TODO</div>
-          <h2>Kommunikation</h2>
-          <div v-if="kommentare?.length == 0">Keine Nachrichten vorhanden.</div>
-          <muc-accordion
-            v-else
-            id="kommentar-accordion"
-            multiple
-            :detail-page-margin="false"
-            default-item="kommentar-accordion-item-0"
-          >
-            <template #default="{ onOpen, onClose, activeItems }">
-              <muc-accordion-item
-                v-for="(kommentar, index) in kommentare"
-                :id="`kommentar-accordion-item-${index}`"
-                :key="index"
-                :header="formatAuthorCategory(kommentar.author)"
-                :active-items="activeItems"
-                @open="onOpen"
-                @close="onClose"
-              >
-                <template #subtitle>
-                  <span class="visually-hidden">Nachricht vom</span
-                  >{{ formatDateTime(kommentar.datum) }}
-                </template>
-                <template #content>
-                  <span v-html="formatMarkdown(kommentar)" />
-                </template>
-              </muc-accordion-item>
-            </template>
-          </muc-accordion>
-          <h2 id="antwort">Neue Nachricht</h2>
-          <div>TODO</div>
+        <div>
+          <b :class="`status-chip ${vorgang?.status?.status}`">
+            {{ formatVorgangsstatus(vorgang?.status) }}
+          </b>
         </div>
-      </div>
-      <div v-else>
-        <muc-callout type="info">
-          <template #content>
-            <p>Um diese Inhalte anzuzeigen, müssen Sie sich anmelden.</p>
+        <muc-label-value-display
+          label="Aktenzeichen"
+          :value="vorgang?.aktenzeichen"
+        />
+        <muc-label-value-display
+          label="Letzte Änderung"
+          :value="formatDate(vorgang?.letzteAenderung)"
+        />
+        <muc-button
+          class="link-button"
+          @click="scrollToAntwort"
+        >
+          Antwort schreiben
+          <muc-icon icon="arrow-down" />
+        </muc-button>
+      </template>
+      <template
+        v-if="loggedIn && !dataLoadingError"
+        #footer
+      >
+        TODO
+      </template>
+      <template #content>
+        <h2>Beantragte Änderungen</h2>
+        <div>TODO</div>
+        <h2>Kommunikation</h2>
+        <div v-if="kommentare?.length == 0">Keine Nachrichten vorhanden.</div>
+        <muc-accordion
+          v-else
+          id="kommentar-accordion"
+          multiple
+          :detail-page-margin="false"
+          default-item="kommentar-accordion-item-0"
+        >
+          <template #default="{ onOpen, onClose, activeItems }">
+            <muc-accordion-item
+              v-for="(kommentar, index) in kommentare"
+              :id="`kommentar-accordion-item-${index}`"
+              :key="index"
+              :header="formatAuthorCategory(kommentar.author)"
+              :active-items="activeItems"
+              @open="onOpen"
+              @close="onClose"
+            >
+              <template #subtitle>
+                <span class="visually-hidden">Nachricht vom</span
+                >{{ formatDateTime(kommentar.datum) }}
+              </template>
+              <template #content>
+                <span v-html="formatMarkdown(kommentar)" />
+              </template>
+            </muc-accordion-item>
           </template>
-        </muc-callout>
-      </div>
-    </template>
-  </traegerportal-page>
+        </muc-accordion>
+        <h2 id="antwort">Neue Nachricht</h2>
+        <div>TODO</div>
+      </template>
+    </traegerportal-page>
+  </div>
+  <div v-else>
+    <muc-callout
+      type="info"
+      class="container"
+    >
+      <template #content>
+        <p>Um diese Inhalte anzuzeigen, müssen Sie sich anmelden.</p>
+      </template>
+    </muc-callout>
+  </div>
 </template>
 
 <script setup lang="ts">

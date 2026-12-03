@@ -34,7 +34,7 @@
     <muc-callout
       v-else
       type="info"
-      class="no-einrichtungen-callout"
+      class="no-einrichtungen-callout container"
     >
       <template #content>
         <p>Keine Einrichtungen hinterlegt</p>
