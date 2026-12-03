@@ -30,7 +30,7 @@
         @click="scrollToAntwort"
       >
         Antwort schreiben
-        <muc-icon icon="ext-link" />
+        <muc-icon icon="arrow-down" />
       </muc-button>
     </template>
     <template
@@ -44,14 +44,14 @@
         <muc-spinner
           v-if="loading"
           size="200px"
-          text="Lade Vorgänge ..."
+          text="Lade Vorgang ..."
         />
         <muc-callout
           v-else-if="dataLoadingError"
           type="error"
         >
           <template #content>
-            <p>Die Vorgänge können derzeit nicht geladen werden.</p>
+            <p>Der Vorgang kann derzeit nicht geladen werden.</p>
           </template>
         </muc-callout>
         <div
@@ -59,7 +59,7 @@
           style="width: 100%"
         >
           <h2>Beantragte Änderungen</h2>
-          <div style="height: 2000px"></div>
+          <div></div>
           <h2>Kommunikation</h2>
           <h2 id="antwort">Neue Nachricht</h2>
         </div>
@@ -79,6 +79,7 @@
 import {
   MucButton,
   MucCallout,
+  MucIcon,
   MucSpinner,
 } from "@muenchen/muc-patternlab-vue";
 import customIconsSprite from "@muenchen/muc-patternlab-vue/assets/icons/custom-icons.svg?raw";
