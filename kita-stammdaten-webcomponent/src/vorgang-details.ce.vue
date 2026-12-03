@@ -1,3 +1,4 @@
+<!-- eslint-disable vue/no-v-html -->
 <template>
   <!-- eslint-disable-next-line vue/no-v-html -->
   <div v-html="mucIconsSprite" />
@@ -152,7 +153,7 @@ function getVorgangId() {
   return vorgangId;
 }
 
-const formatMarkdown = function(kommentar: KommentarDTO) {
+const formatMarkdown = function (kommentar: KommentarDTO) {
   return marked.parse(kommentar.text);
 };
 
