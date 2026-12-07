@@ -30,6 +30,9 @@
         :vorgang="vorgang"
         :vorgang-link="detailsUrl"
       />
+      <span v-if="vorgangCount <= 0"
+        >Es liegen aktuell keine Vorgänge vor.</span
+      >
     </muc-card-container>
   </div>
 </template>

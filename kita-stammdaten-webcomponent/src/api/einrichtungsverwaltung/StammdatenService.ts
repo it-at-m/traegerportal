@@ -45,6 +45,7 @@ export default class StammdatenService {
       },
     });
   }
+
   getVorgangCount(token: string): Promise<Response> {
     const url = getAPIBaseURL() + "/traegerportal/meinevorgaenge/changedCount";
 
@@ -58,8 +59,23 @@ export default class StammdatenService {
       },
     });
   }
+
   getVorgaenge(token: string): Promise<Response> {
     const url = getAPIBaseURL() + "/traegerportal/meinevorgaenge";
+
+    return fetch(url, {
+      method: "GET",
+      mode: "cors",
+      credentials: "include",
+      headers: {
+        Authorization: "Bearer " + token,
+        "Content-Type": "application/json",
+      },
+    });
+  }
+
+  getVorgang(token: string, id: string): Promise<Response> {
+    const url = getAPIBaseURL() + "/traegerportal/meinevorgaenge/" + id;
 
     return fetch(url, {
       method: "GET",

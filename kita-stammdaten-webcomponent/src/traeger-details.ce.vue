@@ -116,6 +116,9 @@
                   </dl>
                 </template>
               </muc-accordion-item>
+              <span v-if="!traeger?.ansprechpartner?.length">{{
+                noValueFallback
+              }}</span>
             </template>
           </muc-accordion>
         </template>
@@ -155,6 +158,7 @@ import {
   formatAnrede,
   formatAnsprechpartnerFullname,
   formatTraegerRollen,
+  noValueFallback,
 } from "./util/format";
 
 const props = defineProps({

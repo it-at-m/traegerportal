@@ -98,15 +98,15 @@ export function formatAdresse(adresse: AdresseDTO | null | undefined): string {
   }
 }
 
-export function formatVorgangsart(dto: VorgaengeDTO) {
-  if (!dto.vorgangsart) return noValueFallback;
+export function formatVorgangsart(dto?: VorgaengeDTO) {
+  if (!dto || !dto.vorgangsart) return noValueFallback;
   const _vorgangsart = vorgangsart.get(dto.vorgangsart);
   if (!_vorgangsart) return dto.vorgangsart;
   return _vorgangsart;
 }
 
-export function formatVorgangsstatus(dto: VorgangsstatusDTO) {
-  if (!dto.status) return noValueFallback;
+export function formatVorgangsstatus(dto?: VorgangsstatusDTO) {
+  if (!dto || !dto.status) return noValueFallback;
   const _status = vorgangsstatus.get(dto.status);
   if (!_status) return dto.status;
   return _status;
