@@ -2,6 +2,10 @@
 @import "@muenchen/muc-patternlab-vue/assets/css/custom-style.css";
 @import "@muenchen/muc-patternlab-vue/style.css";
 
+.m-intro-summary-text__title:empty::before {
+  content: "Keine Daten";
+}
+
 .action-button {
   margin-top: 2rem;
 }
@@ -129,10 +133,6 @@ h2 {
 
 .m-intro-vertical__tagline {
   margin-bottom: 0;
-}
-
-.m-callout {
-  padding-top: 1.5rem;
 }
 
 .flex-container {

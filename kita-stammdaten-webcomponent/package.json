@@ -20,7 +20,7 @@
   "dependencies": {
     "@emnapi/core": "^1.11.1",
     "@emnapi/runtime": "^1.11.1",
-    "@muenchen/muc-patternlab-vue": "8.1.0",
+    "@muenchen/muc-patternlab-vue": "^12.1.0",
     "@vueuse/core": "14.2.1",
     "ajv": "^8.20.0",
     "ajv-formats": "^3.0.1",

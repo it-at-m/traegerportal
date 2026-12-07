@@ -2,7 +2,7 @@
   <traegerportal-page
     :title="traeger?.name"
     :tagline="tagline"
-    :include-footer="includeFooter"
+    :include-footer="includeFooter && !dataLoadingError"
   >
     <template #content>
       <slot
