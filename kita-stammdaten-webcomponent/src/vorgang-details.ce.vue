@@ -73,7 +73,7 @@
               v-for="(kommentar, index) in kommentare"
               :id="`kommentar-accordion-item-${index}`"
               :key="index"
-              :header="formatAuthorCategory(kommentar.author)"
+              :header="formatAutortyp(kommentar.autortyp)"
               :active-items="activeItems"
               @open="onOpen"
               @close="onClose"
@@ -126,7 +126,7 @@ import KommentarDTO from "./types/KommentarDTO";
 import VorgangDTO from "./types/VorgangDTO";
 import { AuthService } from "./util/AuthService.ts";
 import {
-  formatAuthorCategory,
+  formatAutortyp,
   formatDate,
   formatDateTime,
   formatVorgangsart,

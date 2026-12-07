@@ -1,11 +1,11 @@
 export default class KommentarDTO {
   datum: Date;
-  author: string;
+  autortyp: string;
   text: string;
 
-  constructor(datum: Date, author: string, text: string) {
+  constructor(datum: Date, autortyp: string, text: string) {
     this.datum = datum;
-    this.author = author;
+    this.autortyp = autortyp;
     this.text = text;
   }
 }
