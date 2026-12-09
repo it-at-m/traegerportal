@@ -56,6 +56,6 @@ export const einrichtungsartenLhm = new Map<string, string>([
 ]);
 
 export const autortyp = new Map<string, string>([
-  ["LHM", "Landeshauptstadt München"],
+  ["LHM", "RBS-KITA-FT"],
   ["TRAEGER", "Träger"],
 ]);

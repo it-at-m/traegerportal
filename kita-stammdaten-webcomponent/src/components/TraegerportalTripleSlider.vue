@@ -39,7 +39,7 @@ const tripleElements = computed(() => {
 
   if (props.values) {
     for (let i = 0; i < props.values.length; i += 3) {
-      chunks.push(props.values.slice(i, i + 3));
+      chunks.push(props.values.slice(i, i + 3).reverse());
     }
   }
 

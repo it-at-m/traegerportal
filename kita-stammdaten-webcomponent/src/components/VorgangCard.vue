@@ -9,7 +9,7 @@
   >
     <template #content>
       <div class="statuszeile">
-        <b class="status-chip">
+        <b :class="`status-chip ${vorgang?.status?.status}`">
           {{ formatVorgangsstatus(vorgang.status) }}
         </b>
 
@@ -66,7 +66,8 @@ const fullVorgangLink = computed(() => {
 
 <style scoped>
 .vorgang-notification {
-  background-color: #edae7a;
+  background: #9d174d;
+  color: #ffffff;
 }
 
 .statuszeile {

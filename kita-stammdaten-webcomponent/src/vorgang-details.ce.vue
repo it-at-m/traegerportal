@@ -23,14 +23,11 @@
       v-else
       :tagline="vorgang?.getBetreff()"
       :title="formatVorgangsart(vorgang)"
-      :include-footer="true"
+      :include-footer="showFooter"
     >
-      <template
-        v-if="loggedIn && !dataLoadingError"
-        #intro-content
-      >
+      <template #intro-content>
         <div>
-          <b :class="`status-chip ${vorgang?.status?.status}`">
+          <b :class="`status-chip with-border ${vorgang?.status?.status}`">
             {{ formatVorgangsstatus(vorgang?.status) }}
           </b>
         </div>
@@ -50,17 +47,30 @@
           <muc-icon icon="arrow-down" />
         </muc-button>
       </template>
-      <template
-        v-if="loggedIn && !dataLoadingError"
-        #footer
-      >
-        TODO
+      <template #footer>
+        <vorgang-slider
+          :token="token ?? ''"
+          :details-url="currentUrl"
+          @loading-error="showFooter = false"
+        />
       </template>
       <template #content>
         <h2>Beantragte Änderungen</h2>
-        <div>TODO</div>
+        <div>Dieser Bereich wird noch erstellt...</div>
+        <br />
         <h2>Kommunikation</h2>
-        <div v-if="kommentare?.length == 0">Keine Nachrichten vorhanden.</div>
+        <muc-callout
+          v-if="kommentareLoadingError"
+          type="error"
+          class="container"
+        >
+          <template #content>
+            <p>Der Kommunikationsverlauf kann aktuell nicht geladen werden.</p>
+          </template>
+        </muc-callout>
+        <div v-else-if="kommentare?.length == 0">
+          Keine Nachrichten vorhanden.
+        </div>
         <muc-accordion
           v-else
           id="kommentar-accordion"
@@ -89,7 +99,8 @@
           </template>
         </muc-accordion>
         <h2 id="antwort">Neue Nachricht</h2>
-        <div>TODO</div>
+        <div>Dieser Bereich wird noch erstellt...</div>
+        <br />
       </template>
     </traegerportal-page>
   </div>
@@ -117,11 +128,12 @@ import {
 import customIconsSprite from "@muenchen/muc-patternlab-vue/assets/icons/custom-icons.svg?raw";
 import mucIconsSprite from "@muenchen/muc-patternlab-vue/assets/icons/muc-icons.svg?raw";
 import { marked } from "marked";
-import { ref, watch } from "vue";
+import { computed, ref, watch } from "vue";
 
 import StammdatenService from "@/api/einrichtungsverwaltung/StammdatenService";
 import MucLabelValueDisplay from "./components/MucLabelValueDisplay.vue";
 import TraegerportalPage from "./components/TraegerportalPage.vue";
+import VorgangSlider from "./components/VorgangSlider.vue";
 import KommentarDTO from "./types/KommentarDTO";
 import VorgangDTO from "./types/VorgangDTO";
 import { AuthService } from "./util/AuthService.ts";
@@ -139,6 +151,7 @@ const vorgang = ref<VorgangDTO>();
 const kommentare = ref<KommentarDTO[]>();
 
 const loading = ref<boolean>();
+const showFooter = ref<boolean>(true);
 const dataLoadingError = ref<boolean>();
 
 const kommentareLoading = ref<boolean>();
@@ -254,6 +267,10 @@ watch(
   { immediate: true }
 );
 
+const currentUrl = computed(() => {
+  return window.location.toString();
+});
+
 function scrollToAntwort() {
   // webcomponent shadowdom isnt directly accessible. look for tag inside shadow-dom to scroll.
   const component = document.querySelector("vorgang-details");
@@ -266,8 +283,8 @@ function scrollToAntwort() {
 <style>
 @import "../public/style.css";
 
-.status-chip {
-  border: 1px solid;
+.status-chip.with-border {
+  border: 1px solid var(--mde-color-neutral-grey);
 }
 
 .m-textplus__content {
@@ -276,5 +293,10 @@ function scrollToAntwort() {
 
 .m-accordion__section-button {
   font-size: 1.25rem;
+}
+
+.kita-banner-content {
+  width: 100%;
+  max-width: 100%;
 }
 </style>
