@@ -7,6 +7,7 @@
     <muc-callout
       v-if="unknownTraeger"
       type="info"
+      class="container"
     >
       <template #content>
         <p>
@@ -18,6 +19,7 @@
     <muc-callout
       v-if="loadingErrorAll"
       type="error"
+      class="container"
     >
       <template #content>
         <p>
@@ -33,14 +35,6 @@
         @loading-error="loadingErrorTraeger = true"
       >
         <template #intro-content>
-          <muc-callout v-if="loadingErrorTraeger">
-            <template #content>
-              <p>
-                Die Trägerdaten können derzeit nicht geladen werden. Bitte
-                versuchen Sie es zu einem späteren Zeitpunkt erneut.
-              </p>
-            </template>
-          </muc-callout>
           <a :href="traegerDetailsUrl">
             <muc-button>
               Trägerdaten ansehen
@@ -49,21 +43,33 @@
           </a>
         </template>
         <template #content>
-          <search-button v-model:search-text="searchText" />
           <muc-callout
-            v-if="loadingErrorVorgaenge"
+            v-if="
+              loadingErrorTraeger ||
+              loadingErrorEinrichtungen ||
+              loadingErrorVorgaenge
+            "
             type="error"
-            style="width: 50%"
           >
+            <template #header>Hinweis</template>
             <template #content>
-              <p>
+              <p v-if="loadingErrorTraeger">
+                Die Trägerdaten können derzeit nicht geladen werden. Bitte
+                versuchen Sie es zu einem späteren Zeitpunkt erneut.
+              </p>
+              <p v-if="loadingErrorEinrichtungen">
+                Die Einrichtungen können derzeit nicht geladen werden. Bitte
+                versuchen Sie es zu einem späteren Zeitpunkt erneut.
+              </p>
+              <p v-if="loadingErrorVorgaenge">
                 Die Vorgänge können derzeit nicht geladen werden. Bitte
                 versuchen Sie es zu einem späteren Zeitpunkt erneut.
               </p>
             </template>
           </muc-callout>
+          <search-button v-model:search-text="searchText" />
           <vorgang-overview-vue-component
-            v-else
+            v-if="!loadingErrorVorgaenge"
             class="full-width"
             :list-url="vorgangListUrl"
             :details-url="vorgangDetailsUrl"
@@ -71,20 +77,8 @@
             :search-text="searchText"
             @loading-error="loadingErrorVorgaenge = true"
           />
-          <muc-callout
-            v-if="loadingErrorEinrichtungen"
-            type="error"
-            style="margin-top: 2.5rem"
-          >
-            <template #content>
-              <p>
-                Die Einrichtungen können derzeit nicht geladen werden. Bitte
-                versuchen Sie es zu einem späteren Zeitpunkt erneut.
-              </p>
-            </template>
-          </muc-callout>
           <einrichtung-overview-vue-component
-            v-else
+            v-if="!loadingErrorEinrichtungen"
             :details-url="einrichtungDetailsUrl"
             :page-size="pageSize"
             :token="token"
@@ -97,7 +91,10 @@
     </div>
   </div>
   <div v-else>
-    <muc-callout type="info">
+    <muc-callout
+      type="info"
+      class="container"
+    >
       <template #content>
         <p>Um diese Inhalte anzuzeigen, müssen Sie sich anmelden.</p>
       </template>
@@ -159,4 +156,8 @@ defineProps({
 
 <style>
 @import "../public/style.css";
+
+.m-callout {
+  margin-bottom: 1rem;
+}
 </style>

@@ -8,6 +8,7 @@ import type { VorgangsstatusDTO } from "@/types/VorgaengeDTO.ts";
 import {
   anrede,
   ansprechpartnerRollen,
+  autortyp,
   einrichtungsartenLhm,
   einrichtungsstatus,
   vorgangsart,
@@ -65,6 +66,14 @@ export function getPreceededStringOrEmptyString(stringParameter: string) {
   return stringParameter ? " " + stringParameter : "";
 }
 
+export function formatAutortyp(category: string | undefined): string {
+  if (!category) {
+    return "";
+  }
+  const resolved = autortyp.get(category) ?? "";
+  return resolved;
+}
+
 export function formatEinrichtungsart(art: string | undefined): string {
   if (!art) {
     return "";
@@ -99,14 +108,14 @@ export function formatAdresse(adresse: AdresseDTO | null | undefined): string {
 }
 
 export function formatVorgangsart(dto?: VorgaengeDTO) {
-  if (!dto || !dto.vorgangsart) return noValueFallback;
+  if (!dto?.vorgangsart) return noValueFallback;
   const _vorgangsart = vorgangsart.get(dto.vorgangsart);
   if (!_vorgangsart) return dto.vorgangsart;
   return _vorgangsart;
 }
 
 export function formatVorgangsstatus(dto?: VorgangsstatusDTO) {
-  if (!dto || !dto.status) return noValueFallback;
+  if (!dto?.status) return noValueFallback;
   const _status = vorgangsstatus.get(dto.status);
   if (!_status) return dto.status;
   return _status;
@@ -115,7 +124,7 @@ export function formatVorgangsstatus(dto?: VorgangsstatusDTO) {
 export function formatEinrichtungsstatus(
   dto: EinrichtungsstatusDTO | null | undefined
 ) {
-  if (!dto || !dto.status) return noValueFallback;
+  if (!dto?.status) return noValueFallback;
   const _status = einrichtungsstatus.get(dto.status);
   if (!_status) return dto.status;
   return _status;
@@ -166,7 +175,23 @@ export function formatDate(value?: string | number | Date | null) {
   const date = new Date(value);
   return isNaN(date.getTime())
     ? noValueFallback
-    : date.toLocaleDateString("de-DE");
+    : date.toLocaleDateString("de-DE", {
+        dateStyle: "short",
+      });
+}
+
+export function formatDateTime(value?: string | number | Date | null) {
+  if (!value) {
+    return noValueFallback;
+  }
+
+  const date = new Date(value);
+  return Number.isNaN(date.getTime())
+    ? noValueFallback
+    : date.toLocaleString("de-DE", {
+        dateStyle: "short",
+        timeStyle: "short",
+      });
 }
 
 export function formatRolle(value: string) {

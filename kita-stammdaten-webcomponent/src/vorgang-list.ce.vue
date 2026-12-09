@@ -13,6 +13,7 @@
     <muc-callout
       v-else-if="dataLoadingError"
       type="error"
+      class="container"
     >
       <template #content>
         <p>Die Vorgänge können derzeit nicht geladen werden.</p>
@@ -25,7 +26,7 @@
       <traeger-page
         tagline="Meine Vorgänge"
         :token="token"
-        :include-footer="true"
+        :include-footer="!dataLoadingError"
       >
         <template #content>
           <search-button
@@ -57,7 +58,10 @@
     </div>
   </div>
   <div v-else>
-    <muc-callout type="info">
+    <muc-callout
+      type="info"
+      class="container"
+    >
       <template #content>
         <p>Um diese Inhalte anzuzeigen, müssen Sie sich anmelden.</p>
       </template>

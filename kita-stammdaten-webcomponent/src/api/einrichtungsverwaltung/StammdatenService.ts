@@ -6,8 +6,6 @@ export default class StammdatenService {
 
     return fetch(url, {
       method: "GET",
-      mode: "cors",
-      credentials: "include",
       headers: {
         Authorization: "Bearer " + token,
         "Content-Type": "application/json",
@@ -22,8 +20,6 @@ export default class StammdatenService {
 
     return fetch(url, {
       method: "GET",
-      mode: "cors",
-      credentials: "include",
       headers: {
         Authorization: "Bearer " + token,
         "Content-Type": "application/json",
@@ -37,8 +33,6 @@ export default class StammdatenService {
 
     return fetch(url, {
       method: "GET",
-      mode: "cors",
-      credentials: "include",
       headers: {
         Authorization: "Bearer " + token,
         "Content-Type": "application/json",
@@ -51,8 +45,6 @@ export default class StammdatenService {
 
     return fetch(url, {
       method: "GET",
-      mode: "cors",
-      credentials: "include",
       headers: {
         Authorization: "Bearer " + token,
         "Content-Type": "application/json",
@@ -65,8 +57,6 @@ export default class StammdatenService {
 
     return fetch(url, {
       method: "GET",
-      mode: "cors",
-      credentials: "include",
       headers: {
         Authorization: "Bearer " + token,
         "Content-Type": "application/json",
@@ -79,8 +69,19 @@ export default class StammdatenService {
 
     return fetch(url, {
       method: "GET",
-      mode: "cors",
-      credentials: "include",
+      headers: {
+        Authorization: "Bearer " + token,
+        "Content-Type": "application/json",
+      },
+    });
+  }
+
+  getVorgangKommentare(token: string, id: string): Promise<Response> {
+    const url =
+      getAPIBaseURL() + "/traegerportal/meinevorgaenge/" + id + "/kommentare";
+
+    return fetch(url, {
+      method: "GET",
       headers: {
         Authorization: "Bearer " + token,
         "Content-Type": "application/json",

@@ -54,3 +54,8 @@ export const einrichtungsartenLhm = new Map<string, string>([
   ["HAUS_FUER_KINDER", "Haus für Kinder"],
   ["TAGESHEIM", "Tagesheim"],
 ]);
+
+export const autortyp = new Map<string, string>([
+  ["LHM", "Landeshauptstadt München"],
+  ["TRAEGER", "Träger"],
+]);

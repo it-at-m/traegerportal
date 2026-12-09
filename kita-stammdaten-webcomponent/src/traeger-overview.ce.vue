@@ -15,7 +15,10 @@
       :divider="false"
     >
       <template #default>
-        <muc-callout v-if="dataLoadingError">
+        <muc-callout
+          v-if="dataLoadingError"
+          class="container"
+        >
           <template #content>
             <p>
               Die Trägerdaten können derzeit nicht geladen werden. Bitte
