@@ -84,12 +84,60 @@
               </template>
               <template #content>
                 <span v-html="formatMarkdown(kommentar)" />
+                  <muc-label-value-display
+                    v-if="kommentar?.dokumente && kommentar.dokumente.length > 0"
+                    label="Dokumente"
+                    :value="
+                      kommentar?.dokumente?.map((f) => f.fileName).join(', ') ??
+                      ''
+                    "
+                />
               </template>
             </muc-accordion-item>
           </template>
         </muc-accordion>
+
         <h2 id="antwort">Neue Nachricht</h2>
-        <div>TODO</div>
+
+        <muc-text-area
+          id="neue-nachricht"
+          v-model="formKommentar"
+          label="Ihre Nachricht"
+          :maxlength="maxMessageLengthCharacters"
+          placeholder="Was möchten Sie uns mitteilen?"
+          :rows="10"
+          required
+        />
+
+        <muc-file-dropzone
+          label="Anhänge (optional)"
+          button-text="Dateien auswählen"
+          :additional-information="`Max. ${maxFileSizeMb} MB pro Datei, max. ${maxTotalFileSizeMb} MB insgesamt.`"
+          :max-file-size="maxFileSizeMb"
+          :max-file-size-warning="`Eine Datei überschreitet die maximale Größe von ${maxFileSizeMb} MB.`"
+          :max-total-file-size="maxTotalFileSizeMb"
+          :max-total-file-size-warning="`Die Dateien überschreiten die Gesamtgröße von ${maxTotalFileSizeMb} MB.`"
+          :multiple="true"
+          file
+          @files="handleFiles"
+          @warning="clearFiles"
+        />
+
+        <div class="message-composer__actions">
+          <muc-button
+            variant="primary"
+            @click="sendKommentar()"
+          >
+            Nachricht senden
+            <svg
+              class="m-button__icon"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <use href="#icon-mail" />
+            </svg>
+          </muc-button>
+        </div>
       </template>
     </traegerportal-page>
   </div>
@@ -111,8 +159,10 @@ import {
   MucAccordionItem,
   MucButton,
   MucCallout,
+  MucFileDropzone,
   MucIcon,
   MucSpinner,
+  MucTextArea,
 } from "@muenchen/muc-patternlab-vue";
 import customIconsSprite from "@muenchen/muc-patternlab-vue/assets/icons/custom-icons.svg?raw";
 import mucIconsSprite from "@muenchen/muc-patternlab-vue/assets/icons/muc-icons.svg?raw";
@@ -120,9 +170,11 @@ import { marked } from "marked";
 import { ref, watch } from "vue";
 
 import StammdatenService from "@/api/einrichtungsverwaltung/StammdatenService";
+import { authorCategory } from "@/util/enums.ts";
 import MucLabelValueDisplay from "./components/MucLabelValueDisplay.vue";
 import TraegerportalPage from "./components/TraegerportalPage.vue";
 import KommentarDTO from "./types/KommentarDTO";
+import KommentarWriteDTO from "./types/KommentarWriteDTO";
 import VorgangDTO from "./types/VorgangDTO";
 import { AuthService } from "./util/AuthService.ts";
 import {
@@ -135,15 +187,26 @@ import {
 
 const { token, loggedIn } = new AuthService();
 
+const maxMessageLengthCharacters = 2000;
+const maxFileSizeMb = 5;
+const maxTotalFileSizeMb = 5;
+
 const vorgang = ref<VorgangDTO>();
 const kommentare = ref<KommentarDTO[]>();
+const formKommentar = ref<string>();
+const formFiles = ref<File[]>();
 
+// loading flags and error events
 const loading = ref<boolean>();
 const dataLoadingError = ref<boolean>();
 
 const kommentareLoading = ref<boolean>();
 const kommentareLoadingError = ref<boolean>();
-const emit = defineEmits(["loadingError"]);
+
+const kommentarSending = ref<boolean>();
+const kommentarSendingError = ref<boolean>();
+
+const emit = defineEmits(["dataLoadingError", "loadingError", "sendingError"]);
 
 function getVorgangId() {
   const queryString = window.location.search;
@@ -261,6 +324,65 @@ function scrollToAntwort() {
     ?.querySelector("#antwort")
     ?.scrollIntoView({ behavior: "smooth" });
 }
+
+function handleFiles(selectedFiles: File[]) {
+  formFiles.value = selectedFiles;
+}
+
+function clearFiles() {
+  formFiles.value = [];
+}
+
+function sendKommentar() {
+  const currentVorgangId = getVorgangId();
+  const authorTypEnum = "TRAEGER";
+
+  if (!token.value) {
+    console.debug("Skipping, because no token is known yet.");
+    return;
+  }
+  if (!currentVorgangId) {
+    console.debug("Skipping, because no vorgangId is specified.");
+    return;
+  }
+  if (!formKommentar?.value) {
+    console.debug("Skipping, because no Kommentar is specified.");
+    return;
+  }
+  if (!authorTypEnum) {
+    console.debug("Skipping, because no AuthorCategroy is specified.");
+    return;
+  }
+
+  kommentarSending.value = true;
+  const service = new StammdatenService();
+  service
+    .postVorgangKommentar(
+      token.value,
+      currentVorgangId,
+      new KommentarWriteDTO(authorTypEnum, formKommentar?.value),
+      formFiles?.value
+    )
+    .then((resp) => {
+      if (resp.ok) {
+        loadKommentare(currentVorgangId);
+      } else {
+        resp.text().then((errBody) => {
+          kommentarSendingError.value = true;
+          emit("sendingError");
+          throw Error(errBody);
+        });
+      }
+    })
+    .catch((error) => {
+      kommentarSendingError.value = true;
+      emit("sendingError");
+      console.debug(error);
+    })
+    .finally(() => {
+      kommentarSending.value = false;
+    });
+}
 </script>
 
 <style>
@@ -276,5 +398,10 @@ function scrollToAntwort() {
 
 .m-accordion__section-button {
   font-size: 1.25rem;
+}
+
+.message-composer__actions {
+  display: flex;
+  justify-content: flex-end;
 }
 </style>
