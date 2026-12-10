@@ -1,4 +1,6 @@
 import { getAPIBaseURL } from "@/util/constants";
+import type KommentarDTO from "@/types/KommentarDTO.ts";
+
 
 export default class StammdatenService {
   getTraeger(token: string): Promise<Response> {
@@ -86,6 +88,41 @@ export default class StammdatenService {
         Authorization: "Bearer " + token,
         "Content-Type": "application/json",
       },
+    });
+  }
+
+  postVorgangKommentar(
+    token: string,
+    vorgangId: string,
+    kommentarDto: KommentarDTO,
+    files: readonly File[] = [],
+    signal?: AbortSignal
+  ): Promise<Response> {
+    const url = `${getAPIBaseURL()}/traegerportal/meinevorgaenge/${vorgangId}/kommentare`;
+
+    const formData = new FormData();
+
+    formData.append(
+      "kommentar",
+      new Blob([JSON.stringify(kommentarDto)], {
+        type: "application/json",
+      }),
+      "kommentar.json"
+    );
+
+    for (const file of files) {
+      formData.append("files", file);
+    }
+
+    return fetch(url, {
+      method: "POST",
+      credentials: "include",
+      headers: {
+        Authorization: `Bearer ${token}`,
+        Accept: "application/json, application/problem+json",
+      },
+      body: formData,
+      signal,
     });
   }
 }
