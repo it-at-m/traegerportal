@@ -83,19 +83,16 @@
                 >{{ formatDateTime(kommentar.datum) }}
               </template>
               <template #content>
-                <div class="kommentar-content-container">
-                  <div v-html="formatMarkdown(kommentar)" />
+                <div v-html="formatMarkdown(kommentar)" />
+                <div
+                  v-if="kommentar?.dokumente?.length"
+                  class="kommentar-content-dokumente"
+                >
                   <div
-                    v-if="kommentar?.dokumente?.length"
-                    class="kommentar-content-dokumente"
+                    v-for="(dokument, dokIndex) in kommentar.dokumente"
+                    :key="dokIndex"
                   >
-                    <span><strong>Dokument(e):</strong></span>
-                    <span
-                      v-for="(dokument, dokIndex) in kommentar.dokumente"
-                      :key="dokIndex"
-                    >
-                      <code>{{ dokument.fileName }}</code>
-                    </span>
+                    <muc-icon icon="file" /> {{ dokument.fileName }}
                   </div>
                 </div>
               </template>
@@ -135,6 +132,12 @@
               @files="handleFiles"
               @warning="clearFiles"
             />
+            <div
+              v-for="(file, index) in formFiles"
+              :key="index"
+            >
+              <muc-icon icon="file" /> {{ file.name }}
+            </div>
           </div>
           <muc-divider />
           <div>
@@ -459,6 +462,10 @@ function sendKommentar() {
   font-size: 1.25rem;
 }
 
+.kommentar-content-dokumente {
+  margin-bottom: 1.5em;
+}
+
 .message-container {
   background: #e1d7ff;
   padding: 24px 16px;
@@ -467,18 +474,5 @@ function sendKommentar() {
 }
 .message-container-section {
   margin-bottom: 24px;
-}
-
-.kommentar-content-container code {
-  background-color: rgba(128, 128, 128, 0.2);
-  padding-left: 4px;
-  padding-right: 4px;
-  margin-left: 4px;
-  margin-right: 4px;
-  border-radius: 4px;
-}
-
-.kommentar-content-dokumente {
-  margin-bottom: 16px;
 }
 </style>
