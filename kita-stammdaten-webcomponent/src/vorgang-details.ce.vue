@@ -83,15 +83,21 @@
                 >{{ formatDateTime(kommentar.datum) }}
               </template>
               <template #content>
-                <span v-html="formatMarkdown(kommentar)" />
-                <muc-label-value-display
-                  v-if="kommentar?.dokumente && kommentar.dokumente.length > 0"
-                  label="Dokumente"
-                  :value="
-                    kommentar?.dokumente?.map((f) => f.fileName).join(', ') ??
-                    ''
-                  "
-                />
+                <div class="kommentar-content-container">
+                  <div v-html="formatMarkdown(kommentar)" />
+                  <div
+                    v-if="kommentar?.dokumente?.length"
+                    class="kommentar-content-dokumente"
+                  >
+                    <span><strong>Dokument(e):</strong></span>
+                    <span
+                      v-for="(dokument, dokIndex) in kommentar.dokumente"
+                      :key="dokIndex"
+                    >
+                      <code>{{ dokument.fileName }}</code>
+                    </span>
+                  </div>
+                </div>
               </template>
             </muc-accordion-item>
           </template>
@@ -99,32 +105,37 @@
 
         <h2 id="nachricht-headline">Neue Nachricht</h2>
         <div class="message-container">
-          <muc-text-area
-            id="nachricht-content-text-area"
-            v-model="formKommentar"
-            class="message-container-section"
-            label="Ihre Nachricht"
-            :maxlength="maxMessageLengthCharacters"
-            placeholder="Nachricht schreiben..."
-            error-msg="Bitte tragen Sie Ihre Nachricht ein."
-            :rows="10"
-            required
-          />
-          <muc-file-dropzone
-            id="nachricht-content-file-dropzone"
-            class="message-container-section"
-            label="Ihre Dokumente"
-            button-text="Dokumente hochladen"
-            :additional-information="`Maximale Dateigröße: ${maxFileSizeMb} MB pro Datei, ${maxTotalFileSizeMb} MB insgesamt`"
-            :max-file-size="maxFileSizeMb"
-            :max-file-size-warning="`Eine Datei überschreitet die maximale Größe von ${maxFileSizeMb} MB.`"
-            :max-total-file-size="maxTotalFileSizeMb"
-            :max-total-file-size-warning="`Die Dateien überschreiten die Gesamtgröße von ${maxTotalFileSizeMb} MB.`"
-            :multiple="true"
-            file
-            @files="handleFiles"
-            @warning="clearFiles"
-          />
+          <div class="message-container-section">
+            <muc-text-area
+              id="nachricht-content-text-area"
+              v-model="formKommentar"
+              label="Ihre Nachricht"
+              :maxlength="maxMessageLengthCharacters"
+              placeholder="Nachricht schreiben..."
+              :error-msg="nachrichtValidationMessage"
+              :rows="10"
+              required
+            />
+            <div>
+              <small> Zur Formatierung kann Markdown verwendet werden. </small>
+            </div>
+          </div>
+          <div class="message-container-section">
+            <muc-file-dropzone
+              id="nachricht-content-file-dropzone"
+              label="Ihre Dokumente"
+              button-text="Dokumente hochladen"
+              :additional-information="`Maximale Dateigröße: ${maxFileSizeMb} MB pro Datei, ${maxTotalFileSizeMb} MB insgesamt`"
+              :max-file-size="maxFileSizeMb"
+              :max-file-size-warning="`Eine Datei überschreitet die maximale Größe von ${maxFileSizeMb} MB.`"
+              :max-total-file-size="maxTotalFileSizeMb"
+              :max-total-file-size-warning="`Die Dateien überschreiten die Gesamtgröße von ${maxTotalFileSizeMb} MB.`"
+              :multiple="true"
+              file
+              @files="handleFiles"
+              @warning="clearFiles"
+            />
+          </div>
           <muc-divider />
           <div>
             <small>
@@ -212,7 +223,7 @@ const { token, loggedIn } = new AuthService();
 
 const maxMessageLengthCharacters = 2000;
 const maxFileSizeMb = 5;
-const maxTotalFileSizeMb = 5;
+const maxTotalFileSizeMb = 25;
 
 const vorgang = ref<VorgangDTO>();
 const kommentare = ref<KommentarDTO[]>();
@@ -228,6 +239,8 @@ const kommentareLoadingError = ref<boolean>();
 
 const kommentarSending = ref<boolean>();
 const kommentarSendingError = ref<boolean>();
+
+const nachrichtValidationMessage = ref<string>();
 
 const emit = defineEmits([
   "dataLoadingError",
@@ -311,6 +324,7 @@ function loadKommentare(vorgangId: string | null) {
       if (resp.ok) {
         resp.json().then((response: KommentarDTO[]) => {
           kommentare.value = response;
+          kommentare.value = response;
 
           kommentareLoadingError.value = false;
         });
@@ -365,12 +379,17 @@ function clearUploadForm() {
   clearFiles();
 }
 
+function clearNachrichtValidationMessage() {
+  nachrichtValidationMessage.value = undefined;
+}
+
 function clearKommentarSendingError() {
   kommentarSendingError.value = false;
 }
 
 function sendKommentar() {
   clearKommentarSendingError();
+  clearNachrichtValidationMessage();
 
   const currentVorgangId = getVorgangId();
   const authorTypEnum = "TRAEGER";
@@ -385,6 +404,7 @@ function sendKommentar() {
   }
   if (!formKommentar?.value) {
     console.debug("Skipping, because no Kommentar is specified.");
+    nachrichtValidationMessage.value = "Bitte tragen Sie Ihre Nachricht ein.";
     return;
   }
   if (!authorTypEnum) {
@@ -447,5 +467,18 @@ function sendKommentar() {
 }
 .message-container-section {
   margin-bottom: 24px;
+}
+
+.kommentar-content-container code {
+  background-color: rgba(128, 128, 128, 0.2);
+  padding-left: 4px;
+  padding-right: 4px;
+  margin-left: 4px;
+  margin-right: 4px;
+  border-radius: 4px;
+}
+
+.kommentar-content-dokumente {
+  margin-bottom: 16px;
 }
 </style>
