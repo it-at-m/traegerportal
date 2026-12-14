@@ -84,59 +84,82 @@
               </template>
               <template #content>
                 <span v-html="formatMarkdown(kommentar)" />
-                  <muc-label-value-display
-                    v-if="kommentar?.dokumente && kommentar.dokumente.length > 0"
-                    label="Dokumente"
-                    :value="
-                      kommentar?.dokumente?.map((f) => f.fileName).join(', ') ??
-                      ''
-                    "
+                <muc-label-value-display
+                  v-if="kommentar?.dokumente && kommentar.dokumente.length > 0"
+                  label="Dokumente"
+                  :value="
+                    kommentar?.dokumente?.map((f) => f.fileName).join(', ') ??
+                    ''
+                  "
                 />
               </template>
             </muc-accordion-item>
           </template>
         </muc-accordion>
 
-        <h2 id="antwort">Neue Nachricht</h2>
-
-        <muc-text-area
-          id="neue-nachricht"
-          v-model="formKommentar"
-          label="Ihre Nachricht"
-          :maxlength="maxMessageLengthCharacters"
-          placeholder="Was möchten Sie uns mitteilen?"
-          :rows="10"
-          required
-        />
-
-        <muc-file-dropzone
-          label="Anhänge (optional)"
-          button-text="Dateien auswählen"
-          :additional-information="`Max. ${maxFileSizeMb} MB pro Datei, max. ${maxTotalFileSizeMb} MB insgesamt.`"
-          :max-file-size="maxFileSizeMb"
-          :max-file-size-warning="`Eine Datei überschreitet die maximale Größe von ${maxFileSizeMb} MB.`"
-          :max-total-file-size="maxTotalFileSizeMb"
-          :max-total-file-size-warning="`Die Dateien überschreiten die Gesamtgröße von ${maxTotalFileSizeMb} MB.`"
-          :multiple="true"
-          file
-          @files="handleFiles"
-          @warning="clearFiles"
-        />
-
-        <div class="message-composer__actions">
-          <muc-button
-            variant="primary"
-            @click="sendKommentar()"
-          >
-            Nachricht senden
-            <svg
-              class="m-button__icon"
-              aria-hidden="true"
-              focusable="false"
+        <h2 id="nachricht-headline">Neue Nachricht</h2>
+        <div class="message-container">
+          <muc-text-area
+            id="nachricht-content-text-area"
+            v-model="formKommentar"
+            class="message-container-section"
+            label="Ihre Nachricht"
+            :maxlength="maxMessageLengthCharacters"
+            placeholder="Nachricht schreiben..."
+            error-msg="Bitte tragen Sie Ihre Nachricht ein."
+            :rows="10"
+            required
+          />
+          <muc-file-dropzone
+            id="nachricht-content-file-dropzone"
+            class="message-container-section"
+            label="Ihre Dokumente"
+            button-text="Dokumente hochladen"
+            :additional-information="`Maximale Dateigröße: ${maxFileSizeMb} MB pro Datei, ${maxTotalFileSizeMb} MB insgesamt`"
+            :max-file-size="maxFileSizeMb"
+            :max-file-size-warning="`Eine Datei überschreitet die maximale Größe von ${maxFileSizeMb} MB.`"
+            :max-total-file-size="maxTotalFileSizeMb"
+            :max-total-file-size-warning="`Die Dateien überschreiten die Gesamtgröße von ${maxTotalFileSizeMb} MB.`"
+            :multiple="true"
+            file
+            @files="handleFiles"
+            @warning="clearFiles"
+          />
+          <muc-divider />
+          <div>
+            <small>
+              Nach dem Absenden können Sie Ihre Nachricht nicht mehr bearbeiten
+              oder löschen.
+            </small>
+          </div>
+          <div class="flex-container">
+            <muc-button
+              id="nachricht-absenden-button"
+              class="link-button"
+              @click="sendKommentar"
             >
-              <use href="#icon-mail" />
-            </svg>
-          </muc-button>
+              Absenden
+              <muc-icon icon="arrow-right" />
+            </muc-button>
+            <muc-button
+              id="nachricht-zuruecksetzen-button"
+              class="link-button"
+              variant="ghost"
+              @click="clearUploadForm"
+            >
+              Zurücksetzen
+            </muc-button>
+          </div>
+          <muc-callout
+            v-if="kommentarSendingError"
+            id="nachricht-senden-error-callout"
+            type="error"
+            class="container"
+          >
+            <template #content>
+              <p>Ihre Nachricht kann aktuell nicht gesendet werden.</p>
+            </template>
+          </muc-callout>
         </div>
       </template>
     </traegerportal-page>
@@ -159,6 +182,7 @@ import {
   MucAccordionItem,
   MucButton,
   MucCallout,
+  MucDivider,
   MucFileDropzone,
   MucIcon,
   MucSpinner,
@@ -170,7 +194,6 @@ import { marked } from "marked";
 import { ref, watch } from "vue";
 
 import StammdatenService from "@/api/einrichtungsverwaltung/StammdatenService";
-import { authorCategory } from "@/util/enums.ts";
 import MucLabelValueDisplay from "./components/MucLabelValueDisplay.vue";
 import TraegerportalPage from "./components/TraegerportalPage.vue";
 import KommentarDTO from "./types/KommentarDTO";
@@ -206,7 +229,11 @@ const kommentareLoadingError = ref<boolean>();
 const kommentarSending = ref<boolean>();
 const kommentarSendingError = ref<boolean>();
 
-const emit = defineEmits(["dataLoadingError", "loadingError", "sendingError"]);
+const emit = defineEmits([
+  "dataLoadingError",
+  "loadingError",
+  "kommentarSendingError",
+]);
 
 function getVorgangId() {
   const queryString = window.location.search;
@@ -333,7 +360,18 @@ function clearFiles() {
   formFiles.value = [];
 }
 
+function clearUploadForm() {
+  formKommentar.value = "";
+  clearFiles();
+}
+
+function clearKommentarSendingError() {
+  kommentarSendingError.value = false;
+}
+
 function sendKommentar() {
+  clearKommentarSendingError();
+
   const currentVorgangId = getVorgangId();
   const authorTypEnum = "TRAEGER";
 
@@ -365,18 +403,19 @@ function sendKommentar() {
     )
     .then((resp) => {
       if (resp.ok) {
+        clearUploadForm();
         loadKommentare(currentVorgangId);
       } else {
         resp.text().then((errBody) => {
           kommentarSendingError.value = true;
-          emit("sendingError");
+          emit("kommentarSendingError");
           throw Error(errBody);
         });
       }
     })
     .catch((error) => {
       kommentarSendingError.value = true;
-      emit("sendingError");
+      emit("kommentarSendingError");
       console.debug(error);
     })
     .finally(() => {
@@ -400,8 +439,13 @@ function sendKommentar() {
   font-size: 1.25rem;
 }
 
-.message-composer__actions {
-  display: flex;
-  justify-content: flex-end;
+.message-container {
+  background: #e1d7ff;
+  padding: 24px 16px;
+  border: 1px solid;
+  border-color: #5993c0 !important;
+}
+.message-container-section {
+  margin-bottom: 24px;
 }
 </style>

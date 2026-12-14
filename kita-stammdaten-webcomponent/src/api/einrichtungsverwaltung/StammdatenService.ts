@@ -1,6 +1,6 @@
-import { getAPIBaseURL } from "@/util/constants";
 import type KommentarWriteDTO from "@/types/KommentarWriteDTO.ts";
 
+import { getAPIBaseURL } from "@/util/constants";
 
 export default class StammdatenService {
   getTraeger(token: string): Promise<Response> {
@@ -109,7 +109,7 @@ export default class StammdatenService {
     token: string,
     vorgangId: string,
     kommentarWriteDTO: KommentarWriteDTO,
-    files: readonly File[] = [],
+    files: readonly File[] = []
   ): Promise<Response> {
     const url = `${getAPIBaseURL()}/traegerportal/meinevorgaenge/${vorgangId}/kommentare`;
 

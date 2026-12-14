@@ -43,9 +43,12 @@
           </a>
         </template>
         <template #content>
-          
           <muc-callout
-            v-if="loadingErrorTraeger || loadingErrorEinrichtungen || loadingErrorVorgaenge"
+            v-if="
+              loadingErrorTraeger ||
+              loadingErrorEinrichtungen ||
+              loadingErrorVorgaenge
+            "
             type="error"
           >
             <template #header>Hinweis</template>
