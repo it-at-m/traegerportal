@@ -10,7 +10,7 @@ export default class KommentarDTO {
     datum: Date,
     author: string,
     text: string,
-    dokumente: DokumentDTO[]
+    dokumente?: DokumentDTO[]
   ) {
     this.datum = datum;
     this.author = author;
