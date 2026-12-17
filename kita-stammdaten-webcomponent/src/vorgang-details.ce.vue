@@ -86,7 +86,7 @@
                 <div v-html="formatMarkdown(kommentar)" />
                 <p v-if="hasDokumente(kommentar)">
                   <span
-                    v-for="(dokument, dokIndex) in kommentar.dokumente"
+                    v-for="(dokument, dokIndex) in kommentar.dokumente?.sort()"
                     :key="dokIndex"
                     class="kommentar-dokument"
                   >
