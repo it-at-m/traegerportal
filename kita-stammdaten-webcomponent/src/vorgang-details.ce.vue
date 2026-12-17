@@ -47,7 +47,7 @@
           @click="scrollToAntwort"
         >
           Antwort schreiben
-          <muc-icon icon="arrow-down" />
+          <muc-icon icon="double-down" />
         </muc-button>
       </template>
       <template
@@ -99,7 +99,10 @@
         </muc-accordion>
 
         <h2 id="nachricht-headline">Neue Nachricht</h2>
-        <div class="message-container">
+        <div
+          class="message-container"
+          :inert="kommentarSending"
+        >
           <div class="message-container-section">
             <muc-text-area
               id="nachricht-content-text-area"
@@ -129,7 +132,7 @@
               label="Ihre Dokumente"
               button-text="Dokumente hochladen"
               :additional-information="`Maximal ${formValidationFilesMaxCount} Dokumente mit insgesamt ${formValidationFilesMaxTotalFileSizeMb} MB in den Formaten ${[...formValidationFilesTypes.values()].join(', ')}`"
-              :multiple="false"
+              :multiple="true"
               file
               @files="formFileAdd"
             />
@@ -190,6 +193,12 @@
             </template>
           </muc-callout>
         </div>
+        <p
+          v-if="kommentarSending"
+          role="status"
+        >
+          Ihre Nachricht wird gesendet.
+        </p>
       </template>
     </traegerportal-page>
   </div>
@@ -243,14 +252,14 @@ const vorgang = ref<VorgangDTO>();
 const kommentare = ref<KommentarDTO[]>();
 
 /** loading flags and error events **/
-const loading = ref<boolean>();
-const dataLoadingError = ref<boolean>();
+const loading = ref<boolean>(false);
+const dataLoadingError = ref<boolean>(false);
 
-const kommentareLoading = ref<boolean>();
-const kommentareLoadingError = ref<boolean>();
+const kommentareLoading = ref<boolean>(false);
+const kommentareLoadingError = ref<boolean>(false);
 
-const kommentarSending = ref<boolean>();
-const kommentarSendingError = ref<boolean>();
+const kommentarSending = ref<boolean>(false);
+const kommentarSendingError = ref<boolean>(false);
 
 const emit = defineEmits(["loadingError"]);
 
@@ -371,7 +380,7 @@ function scrollToAntwort() {
   // webcomponent shadowdom isnt directly accessible. look for tag inside shadow-dom to scroll.
   const component = document.querySelector("vorgang-details");
   component?.shadowRoot
-    ?.querySelector("#antwort")
+    ?.querySelector("#nachricht-headline")
     ?.scrollIntoView({ behavior: "smooth" });
 }
 
@@ -399,6 +408,12 @@ const formValidationMessagesFiles = ref<string[]>([]);
 const formText = ref<string>("");
 const formFiles = ref<File[]>([]);
 
+watch(formText, () => {
+  if (formValidationMessagesText.value.length > 0) {
+    formValidateText();
+  }
+});
+
 function formSendingErrorClear() {
   kommentarSendingError.value = false;
 }
@@ -424,6 +439,7 @@ function formClear() {
   formTextClear();
   formFilesClear();
   formValidationClear();
+  formSendingErrorClear();
 }
 
 function formValidationClear() {
@@ -439,63 +455,70 @@ function formValidationFilesClear() {
   formValidationMessagesFiles.value = [];
 }
 
-function formValidateText() {
+function formValidateText(): boolean {
   formValidationTextClear();
 
-  if (!formText.value) {
+  if (!formText.value.trim()) {
     formValidationMessagesText.value.push(
       "Bitte tragen Sie Ihre Nachricht ein."
     );
   }
-  if (formText.value.length > 10) {
+  if (formText.value.length > formValidationTextMaxLengthCharacters) {
     formValidationMessagesText.value.push(
-      "Bitte tragen Sie Ihre Nachricht ein."
+      `Ihre Nachricht darf maximal ${formValidationTextMaxLengthCharacters} Zeichen enthalten.`
     );
   }
   return formValidationMessagesText.value.length == 0;
 }
 
-function formValidateFiles() {
+function formValidateFiles(): boolean {
   formValidationFilesClear();
 
-  if (formFiles.value && formFiles.value.length > formValidationFilesMaxCount) {
+  if (formFiles.value.length > formValidationFilesMaxCount) {
     formValidationMessagesFiles.value.push(
       `Mehr als ${formValidationFilesMaxCount} Dokumente angehängt.`
     );
   }
   if (
-    formFiles.value &&
     formFiles.value.reduce((sum, file) => sum + file.size, 0) >
-      formValidationFilesMaxTotalFileSizeMb * 1024 * 1024
+    formValidationFilesMaxTotalFileSizeMb * 1024 * 1024
   ) {
     formValidationMessagesFiles.value.push(
       `Die Gesamtgröße der Dokumente überschreitet ${formValidationFilesMaxTotalFileSizeMb} MB.`
     );
   }
-  if (
-    formFiles.value?.some((file) => !formValidationFilesTypes.has(file.type))
-  ) {
-    formValidationMessagesFiles.value.push(
-      "Ein nicht unterstützter Dateityp wurde angehängt."
-    );
+  for (const file of formFiles.value) {
+    if (!formValidationFilesTypes.has(file.type)) {
+      formValidationMessagesFiles.value.push(
+        `Das Format der Datei "${file.name}" wird nicht unterstützt.`
+      );
+    }
+
+    if (file.size === 0) {
+      formValidationMessagesFiles.value.push(
+        `Die Datei "${file.name}" ist leer.`
+      );
+    }
   }
 
-  return formValidationMessagesFiles.value.length == 0;
+  return formValidationMessagesFiles.value.length === 0;
 }
 
 function formValidate() {
-  return formValidateText() && formValidateFiles();
+  const textValid = formValidateText();
+  const filesValid = formValidateFiles();
+
+  return textValid && filesValid;
 }
 
-function formSend() {
-  formSendingErrorClear();
-
-  if (!formValidate()) {
+async function formSend() {
+  if (kommentarSending.value) {
     return;
   }
 
+  formSendingErrorClear();
+
   const currentVorgangId = getVorgangId();
-  const authorTypEnum = "TRAEGER";
 
   if (!token.value) {
     console.debug("Skipping, because no token is known yet.");
@@ -505,47 +528,37 @@ function formSend() {
     console.debug("Skipping, because no vorgangId is specified.");
     return;
   }
-  if (!formText.value) {
-    console.debug("Skipping, because no Kommentar is specified.");
-    return;
-  }
-  if (!authorTypEnum) {
-    console.debug("Skipping, because no AuthorCategroy is specified.");
-    return;
-  }
 
-  formValidationClear();
   if (!formValidate()) {
     return;
   }
 
   kommentarSending.value = true;
-  const service = new StammdatenService();
-  service
-    .postVorgangKommentar(
+
+  try {
+    const service = new StammdatenService();
+
+    const response = await service.postVorgangKommentar(
       token.value,
       currentVorgangId,
-      new KommentarWriteDTO(authorTypEnum, formText.value),
-      formFiles.value
-    )
-    .then((resp) => {
-      if (resp.ok) {
-        formClear();
-        loadKommentare(currentVorgangId);
-      } else {
-        resp.text().then((errBody) => {
-          kommentarSendingError.value = true;
-          console.debug(errBody);
-        });
-      }
-    })
-    .catch((error) => {
+      new KommentarWriteDTO("TRAEGER", formText.value),
+      [...formFiles.value]
+    );
+
+    if (!response.ok) {
       kommentarSendingError.value = true;
-      console.debug(error);
-    })
-    .finally(() => {
-      kommentarSending.value = false;
-    });
+      console.debug(response);
+      return;
+    }
+
+    formClear();
+    loadKommentare(currentVorgangId);
+  } catch (error) {
+    kommentarSendingError.value = true;
+    console.debug(error);
+  } finally {
+    kommentarSending.value = false;
+  }
 }
 </script>
 
@@ -573,6 +586,9 @@ function formSend() {
   padding: 24px 16px;
   border: 1px solid;
   border-color: #5993c0 !important;
+}
+.message-container[inert] {
+  opacity: 0.6;
 }
 .message-container-section {
   margin-bottom: 24px;
