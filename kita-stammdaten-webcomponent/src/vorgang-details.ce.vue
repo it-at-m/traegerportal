@@ -408,12 +408,6 @@ const formValidationMessagesFiles = ref<string[]>([]);
 const formText = ref<string>("");
 const formFiles = ref<File[]>([]);
 
-watch(formText, () => {
-  if (formValidationMessagesText.value.length > 0) {
-    formValidateText();
-  }
-});
-
 function formSendingErrorClear() {
   kommentarSendingError.value = false;
 }

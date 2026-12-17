@@ -8,8 +8,6 @@ export default class StammdatenService {
 
     return fetch(url, {
       method: "GET",
-      mode: "cors",
-      credentials: "include",
       headers: {
         Authorization: "Bearer " + token,
         "Content-Type": "application/json",
@@ -24,8 +22,6 @@ export default class StammdatenService {
 
     return fetch(url, {
       method: "GET",
-      mode: "cors",
-      credentials: "include",
       headers: {
         Authorization: "Bearer " + token,
         "Content-Type": "application/json",
@@ -39,8 +35,6 @@ export default class StammdatenService {
 
     return fetch(url, {
       method: "GET",
-      mode: "cors",
-      credentials: "include",
       headers: {
         Authorization: "Bearer " + token,
         "Content-Type": "application/json",
@@ -53,8 +47,6 @@ export default class StammdatenService {
 
     return fetch(url, {
       method: "GET",
-      mode: "cors",
-      credentials: "include",
       headers: {
         Authorization: "Bearer " + token,
         "Content-Type": "application/json",
@@ -67,8 +59,6 @@ export default class StammdatenService {
 
     return fetch(url, {
       method: "GET",
-      mode: "cors",
-      credentials: "include",
       headers: {
         Authorization: "Bearer " + token,
         "Content-Type": "application/json",
@@ -81,8 +71,6 @@ export default class StammdatenService {
 
     return fetch(url, {
       method: "GET",
-      mode: "cors",
-      credentials: "include",
       headers: {
         Authorization: "Bearer " + token,
         "Content-Type": "application/json",
@@ -96,8 +84,6 @@ export default class StammdatenService {
 
     return fetch(url, {
       method: "GET",
-      mode: "cors",
-      credentials: "include",
       headers: {
         Authorization: "Bearer " + token,
         "Content-Type": "application/json",
@@ -128,8 +114,6 @@ export default class StammdatenService {
 
     return fetch(url, {
       method: "POST",
-      mode: "cors",
-      credentials: "include",
       headers: {
         Authorization: `Bearer ${token}`,
         Accept: "application/json",
