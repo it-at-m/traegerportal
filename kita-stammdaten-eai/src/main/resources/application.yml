@@ -69,7 +69,7 @@ spring:
               uri: ${adapter.fallbearbeitung.base-url}
               predicates:
                 - Path=/traegerportal/meinevorgaenge/**
-                - Method=GET
+                - Method=GET,POST
               filters:
                 - name: RewritePathWithTraegerIdFromJwt
                   args:
