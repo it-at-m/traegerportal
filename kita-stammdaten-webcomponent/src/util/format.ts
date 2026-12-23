@@ -8,7 +8,7 @@ import type { VorgangsstatusDTO } from "@/types/VorgaengeDTO.ts";
 import {
   anrede,
   ansprechpartnerRollen,
-  authorCategory,
+  autortyp,
   einrichtungsartenLhm,
   einrichtungsstatus,
   vorgangsart,
@@ -66,11 +66,11 @@ export function getPreceededStringOrEmptyString(stringParameter: string) {
   return stringParameter ? " " + stringParameter : "";
 }
 
-export function formatAuthorCategory(category: string | undefined): string {
+export function formatAutortyp(category: string | undefined): string {
   if (!category) {
     return "";
   }
-  const resolved = authorCategory.get(category) ?? "";
+  const resolved = autortyp.get(category) ?? "";
   return resolved;
 }
 

@@ -30,12 +30,12 @@
         :tagline="
           formatEinrichtungsart(einrichtung?.merkmale?.einrichtungsartLhm)
         "
-        include-footer
+        :include-footer="showFooter"
       >
         <template #intro-content>
           <div>
             <b
-              :class="`status-chip ${einrichtung?.aktuellGueltigerStatus?.status}`"
+              :class="`status-chip with-border ${einrichtung?.aktuellGueltigerStatus?.status}`"
             >
               {{
                 formatEinrichtungsstatus(einrichtung?.aktuellGueltigerStatus)
@@ -123,7 +123,11 @@
           </dl>
         </template>
         <template #footer>
-          <einrichtungen-slider :token="token ?? ''"></einrichtungen-slider>
+          <einrichtungen-slider
+            :token="token ?? ''"
+            :details-url="currentUrl"
+            @loading-error="showFooter = false"
+          />
         </template>
       </traegerportal-page>
     </div>
@@ -178,6 +182,7 @@ const { token, loggedIn } = new AuthService();
 const einrichtung = ref<EinrichtungDTO>();
 
 const loading = ref<boolean>();
+const showFooter = ref<boolean>(true);
 const dataLoadingError = ref<boolean>();
 
 function getEinrichtungId() {
@@ -240,6 +245,10 @@ const einrichtungBearbeitenLink = computed(() => {
   return getUrlWithOriginAsBaseAndDefaultParams(props.bearbeitenUrl);
 });
 
+const currentUrl = computed(() => {
+  return window.location.toString();
+});
+
 const hasLink = computed(() => {
   return props.bearbeitenUrl && einrichtung.value;
 });
@@ -248,8 +257,8 @@ const hasLink = computed(() => {
 <style>
 @import "../public/style.css";
 
-.status-chip {
-  border: 1px solid;
+.status-chip.with-border {
+  border: 1px solid var(--mde-color-neutral-grey);
 }
 
 .kita-banner-content {

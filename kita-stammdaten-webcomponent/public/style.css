@@ -160,21 +160,64 @@ h2 {
 .status-chip {
   display: inline-block;
   padding: 0.25em 0.75em;
-  background-color: #d3d3d3;
+  background-color: #475569;
   border-radius: 12px;
   white-space: nowrap;
   user-select: none;
   margin-bottom: 0.5rem;
+  color: #ffffff;
 }
 
+/* Einrichtungstatus */
 .status-chip.VORPLANUNG {
-  background-color: #f9e79f; /* light yellow */
+  background-color: #1d4ed8;
 }
 
 .status-chip.VOR_BETRIEB {
-  background-color: #aed6f1; /* light blue */
+  background-color: #057388;
 }
 
 .status-chip.IN_BETRIEB {
-  background-color: #a9dfbf; /* light green */
+  background-color: #15803d;
+}
+
+/* Vorgangsstatus */
+.status-chip.BERATUNG_GESCHLOSSEN {
+  background: #475569;
+}
+
+.status-chip.BERATUNG_OFFEN {
+  background: #0369a1;
+}
+
+.status-chip.ANTRAG_OFFEN {
+  background: #0f766e;
+}
+
+.status-chip.ANTRAG_GENEHMIGT {
+  background: #15803d;
+}
+
+.status-chip.ANTRAG_ABGELEHNT {
+  background: #b91c1c;
+}
+
+.status-chip.ANTRAG_GENEHMIGT_MIT_AUFLAGEN {
+  background: #a16207;
+}
+
+.status-chip.ANTRAG_KLAGE {
+  background: #7e22ce;
+}
+
+.status-chip.ANTRAG_WIDERSPRUCH {
+  background: #4338ca;
+}
+
+.status-chip.IN_BEARBEITUNG {
+  background: #1d4ed8;
+}
+
+.status-chip.RUECKFRAGE {
+  background: #b45309;
 }

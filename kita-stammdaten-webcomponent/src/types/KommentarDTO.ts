@@ -2,7 +2,7 @@ import type DokumentDTO from "@/types/DokumentDTO.ts";
 
 export default class KommentarDTO {
   datum: Date;
-  author: string;
+  autortyp: string;
   text: string;
   dokumente?: DokumentDTO[];
 
@@ -13,7 +13,7 @@ export default class KommentarDTO {
     dokumente?: DokumentDTO[]
   ) {
     this.datum = datum;
-    this.author = author;
+    this.autortyp = autortyp;
     this.text = text;
     this.dokumente = dokumente;
   }

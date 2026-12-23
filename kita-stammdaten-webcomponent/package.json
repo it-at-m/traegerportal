@@ -18,22 +18,22 @@
     "fix": "prettier . --write --cache && eslint . --fix --cache --concurrency auto"
   },
   "dependencies": {
-    "@emnapi/core": "^1.11.1",
-    "@emnapi/runtime": "^1.11.1",
-    "@muenchen/muc-patternlab-vue": "^12.1.0",
+    "@emnapi/core": "1.11.3",
+    "@emnapi/runtime": "1.11.3",
+    "@muenchen/muc-patternlab-vue": "12.1.1",
     "@vueuse/core": "14.2.1",
-    "ajv": "^8.20.0",
-    "ajv-formats": "^3.0.1",
-    "ajv-formats-draft2019": "^1.6.1",
-    "libxmljs2": "^0.37.0",
+    "ajv": "8.20.0",
+    "ajv-formats": "3.0.1",
+    "ajv-formats-draft2019": "1.6.1",
+    "libxmljs2": "0.37.0",
     "vue": "3.5.32",
-    "marked": "^18.4.0"
+    "marked": "18.4.0"
   },
   "devDependencies": {
     "@cyclonedx/cyclonedx-npm": "4.2.1",
     "@eslint/js": "10.0.1",
     "@muenchen/prettier-codeformat": "1.0.2",
-    "@openapitools/openapi-generator-cli": "^2.31.1",
+    "@openapitools/openapi-generator-cli": "2.31.1",
     "@tsconfig/node-lts": "24.0.0",
     "@types/node": "24.11.2",
     "@vitejs/plugin-vue": "6.0.6",
