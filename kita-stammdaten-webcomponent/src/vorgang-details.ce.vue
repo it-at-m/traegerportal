@@ -57,27 +57,25 @@
       <template #content>
         <h2>Beantragte Änderungen</h2>
         <div
-          v-if="vorgang?.einrichtungAendernPayload"
+          v-if="vorgang?.einrichtungAenderungen"
           id="einrichtungAenderungen"
         >
           <einrichtung-aendern-anzeige
-            :aenderungen="vorgang?.einrichtungAendernPayload"
+            :aenderungen="vorgang?.einrichtungAenderungen"
           />
         </div>
         <div
-          v-else-if="vorgang?.traegerAendernPayload"
+          v-else-if="vorgang?.traegerAenderungen"
           id="traegerAenderungen"
         >
-          <traeger-aendern-anzeige
-            :aenderungen="vorgang?.traegerAendernPayload"
-          />
+          <traeger-aendern-anzeige :aenderungen="vorgang?.traegerAenderungen" />
         </div>
         <div
-          v-else-if="vorgang?.ansprechpartnerAendernPayload"
+          v-else-if="vorgang?.ansprechpartnerAenderungen"
           id="einrichtungAenderungen"
         >
           <ansprechpartner-aendern-anzeige
-            :aenderungen="vorgang?.ansprechpartnerAendernPayload"
+            :aenderungen="vorgang?.ansprechpartnerAenderungen"
           />
         </div>
         <div v-else>Keine Änderungen.</div>
@@ -156,8 +154,8 @@ import { computed, ref, watch } from "vue";
 import StammdatenService from "@/api/einrichtungsverwaltung/StammdatenService";
 import AnsprechpartnerAendernAnzeige from "./components/AnsprechpartnerAendernAnzeige.vue";
 import EinrichtungAendernAnzeige from "./components/EinrichtungAendernAnzeige.vue";
-import TraegerAendernAnzeige from "./components/TraegerAendernAnzeige.vue";
 import MucLabelValueDisplay from "./components/MucLabelValueDisplay.vue";
+import TraegerAendernAnzeige from "./components/TraegerAendernAnzeige.vue";
 import TraegerportalPage from "./components/TraegerportalPage.vue";
 import VorgangSlider from "./components/VorgangSlider.vue";
 import KommentarDTO from "./types/KommentarDTO";

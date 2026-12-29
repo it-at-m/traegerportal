@@ -1,11 +1,11 @@
 import type FallbearbeitungEinrichtungDTO from "@/types/FallbearbeitungEinrichtungDTO.ts";
 import type FallbearbeitungTraegerDTO from "@/types/FallbearbeitungTraegerDTO.ts";
 
+import type AdresseDTO from "./AdresseDTO";
 import type KontaktdatenDTO from "./KontaktdatenDTO";
 import type { VorgangsstatusDTO } from "./VorgaengeDTO";
 
 import VorgaengeDTO from "./VorgaengeDTO";
-import type AdresseDTO from "./AdresseDTO";
 
 export class EinrichtungAenderungenDTO {
   name: string;
@@ -23,10 +23,12 @@ export class TraegerAenderungenDTO {
   adresse: AdresseDTO;
   kontaktdaten: KontaktdatenDTO;
 
-  constructor(name: string,
+  constructor(
+    name: string,
     traegerform: string,
     adresse: AdresseDTO,
-    kontaktdaten: KontaktdatenDTO) {
+    kontaktdaten: KontaktdatenDTO
+  ) {
     this.name = name;
     this.traegerform = traegerform;
     this.adresse = adresse;
@@ -63,9 +65,9 @@ export class AnsprechpartnerAenderungenDTO {
 }
 
 export default class VorgangDTO extends VorgaengeDTO {
-  traegerAendernPayload?: TraegerAenderungenDTO;
-  einrichtungAendernPayload?: EinrichtungAenderungenDTO;
-  ansprechpartnerAendernPayload?: AnsprechpartnerAenderungenDTO;
+  traegerAenderungen?: TraegerAenderungenDTO;
+  einrichtungAenderungen?: EinrichtungAenderungenDTO;
+  ansprechpartnerAenderungen?: AnsprechpartnerAenderungenDTO;
 
   constructor(
     aktenzeichen: string,
@@ -75,9 +77,9 @@ export default class VorgangDTO extends VorgaengeDTO {
     status: VorgangsstatusDTO,
     letzteAenderung: Date,
     changedSinceLastExternalRead: boolean,
-    traegerAendernPayload: TraegerAenderungenDTO,
-    einrichtungAendernPayload: EinrichtungAenderungenDTO,
-    ansprechpartnerAendernPayload: AnsprechpartnerAenderungenDTO
+    traegerAenderungen: TraegerAenderungenDTO,
+    einrichtungAenderungen: EinrichtungAenderungenDTO,
+    ansprechpartnerAenderungen: AnsprechpartnerAenderungenDTO
   ) {
     super(
       aktenzeichen,
@@ -88,8 +90,8 @@ export default class VorgangDTO extends VorgaengeDTO {
       letzteAenderung,
       changedSinceLastExternalRead
     );
-    this.traegerAendernPayload = traegerAendernPayload;
-    this.einrichtungAendernPayload = einrichtungAendernPayload;
-    this.ansprechpartnerAendernPayload = ansprechpartnerAendernPayload;
+    this.traegerAenderungen = traegerAenderungen;
+    this.einrichtungAenderungen = einrichtungAenderungen;
+    this.ansprechpartnerAenderungen = ansprechpartnerAenderungen;
   }
 }

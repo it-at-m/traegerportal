@@ -21,9 +21,7 @@
   />
   <muc-descriptionlist-element
     term="Adresszusatz"
-    :description="
-      aenderungen?.adresse?.adresszusatz2
-    "
+    :description="aenderungen?.adresse?.adresszusatz2"
   />
   <muc-descriptionlist-element
     term="Postleitzahl"
@@ -47,9 +45,7 @@
   />
   <muc-descriptionlist-element
     term="Webseite"
-    :description="
-      aenderungen?.kontaktdaten?.homepageUrl
-    "
+    :description="aenderungen?.kontaktdaten?.homepageUrl"
   />
 </template>
 
