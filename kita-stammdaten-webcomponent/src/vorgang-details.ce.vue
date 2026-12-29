@@ -56,8 +56,31 @@
       </template>
       <template #content>
         <h2>Beantragte Änderungen</h2>
-        <div>Dieser Bereich wird noch erstellt...</div>
-        <br />
+        <div
+          v-if="vorgang?.einrichtungAendernPayload"
+          id="einrichtungAenderungen"
+        >
+          <einrichtung-aendern-anzeige
+            :aenderungen="vorgang?.einrichtungAendernPayload"
+          />
+        </div>
+        <div
+          v-else-if="vorgang?.traegerAendernPayload"
+          id="traegerAenderungen"
+        >
+          <traeger-aendern-anzeige
+            :aenderungen="vorgang?.traegerAendernPayload"
+          />
+        </div>
+        <div
+          v-else-if="vorgang?.ansprechpartnerAendernPayload"
+          id="einrichtungAenderungen"
+        >
+          <ansprechpartner-aendern-anzeige
+            :aenderungen="vorgang?.ansprechpartnerAendernPayload"
+          />
+        </div>
+        <div v-else>Keine Änderungen.</div>
         <h2>Kommunikation</h2>
         <muc-callout
           v-if="kommentareLoadingError"
@@ -131,6 +154,9 @@ import { marked } from "marked";
 import { computed, ref, watch } from "vue";
 
 import StammdatenService from "@/api/einrichtungsverwaltung/StammdatenService";
+import AnsprechpartnerAendernAnzeige from "./components/AnsprechpartnerAendernAnzeige.vue";
+import EinrichtungAendernAnzeige from "./components/EinrichtungAendernAnzeige.vue";
+import TraegerAendernAnzeige from "./components/TraegerAendernAnzeige.vue";
 import MucLabelValueDisplay from "./components/MucLabelValueDisplay.vue";
 import TraegerportalPage from "./components/TraegerportalPage.vue";
 import VorgangSlider from "./components/VorgangSlider.vue";
