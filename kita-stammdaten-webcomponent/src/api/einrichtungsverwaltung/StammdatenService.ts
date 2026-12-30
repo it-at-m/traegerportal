@@ -1,3 +1,5 @@
+import type KommentarWriteDTO from "@/types/KommentarWriteDTO.ts";
+
 import { getAPIBaseURL } from "@/util/constants";
 
 export default class StammdatenService {
@@ -86,6 +88,37 @@ export default class StammdatenService {
         Authorization: "Bearer " + token,
         "Content-Type": "application/json",
       },
+    });
+  }
+
+  postVorgangKommentar(
+    token: string,
+    vorgangId: string,
+    kommentarWriteDTO: KommentarWriteDTO,
+    files: readonly File[] = []
+  ): Promise<Response> {
+    const url = `${getAPIBaseURL()}/traegerportal/meinevorgaenge/${vorgangId}/kommentare`;
+
+    const formData = new FormData();
+
+    formData.append(
+      "externalKommentarWriteDTO",
+      new Blob([JSON.stringify(kommentarWriteDTO)], {
+        type: "application/json",
+      })
+    );
+
+    for (const file of files) {
+      formData.append("files", file);
+    }
+
+    return fetch(url, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${token}`,
+        Accept: "application/json",
+      },
+      body: formData,
     });
   }
 }
