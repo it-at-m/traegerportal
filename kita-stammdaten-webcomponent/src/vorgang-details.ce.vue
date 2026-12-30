@@ -56,8 +56,29 @@
       </template>
       <template #content>
         <h2>Beantragte Änderungen</h2>
-        <div>Dieser Bereich wird noch erstellt...</div>
-        <br />
+        <div
+          v-if="vorgang instanceof VorgangEinrichtungAendernDTO"
+          id="einrichtungAenderungen"
+        >
+          <einrichtung-aendern-anzeige
+            :aenderungen="vorgang?.formularPayload"
+          />
+        </div>
+        <div
+          v-else-if="vorgang instanceof VorgangTraegerAendernDTO"
+          id="traegerAenderungen"
+        >
+          <traeger-aendern-anzeige :aenderungen="vorgang?.formularPayload" />
+        </div>
+        <div
+          v-else-if="vorgang instanceof VorgangTraegeransprechpartnerAendernDTO"
+          id="einrichtungAenderungen"
+        >
+          <ansprechpartner-aendern-anzeige
+            :aenderungen="vorgang?.formularPayload"
+          />
+        </div>
+        <div v-else>Keine Änderungen.</div>
         <h2>Kommunikation</h2>
         <muc-callout
           v-if="kommentareLoadingError"
@@ -242,12 +263,20 @@ import { marked } from "marked";
 import { computed, ref, watch } from "vue";
 
 import StammdatenService from "@/api/einrichtungsverwaltung/StammdatenService";
+import AnsprechpartnerAendernAnzeige from "./components/AnsprechpartnerAendernAnzeige.vue";
+import EinrichtungAendernAnzeige from "./components/EinrichtungAendernAnzeige.vue";
 import MucLabelValueDisplay from "./components/MucLabelValueDisplay.vue";
+import TraegerAendernAnzeige from "./components/TraegerAendernAnzeige.vue";
 import TraegerportalPage from "./components/TraegerportalPage.vue";
 import VorgangSlider from "./components/VorgangSlider.vue";
 import KommentarDTO from "./types/KommentarDTO";
 import KommentarWriteDTO from "./types/KommentarWriteDTO";
-import VorgangDTO from "./types/VorgangDTO";
+import {
+  VorgangDTO,
+  VorgangEinrichtungAendernDTO,
+  VorgangTraegerAendernDTO,
+  VorgangTraegeransprechpartnerAendernDTO,
+} from "./types/VorgangDTO";
 import { AuthService } from "./util/AuthService.ts";
 import {
   formatAutortyp,
@@ -261,7 +290,7 @@ const { token, loggedIn } = new AuthService();
 
 const vorgang = ref<VorgangDTO>();
 const kommentare = ref<KommentarDTO[]>();
-  
+
 const showFooter = ref<boolean>(true);
 
 /** loading flags and error events **/

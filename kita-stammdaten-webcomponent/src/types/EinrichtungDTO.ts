@@ -1,4 +1,5 @@
 import type AdresseDTO from "./AdresseDTO";
+import type KontaktdatenDTO from "./KontaktdatenDTO";
 
 export class MerkmaleDTO {
   kibigWebId: string;
@@ -62,28 +63,6 @@ export class EinrichtungsstatusDTO {
 
   constructor(status: string) {
     this.status = status;
-  }
-}
-
-export class KontaktdatenDTO {
-  telefon: string;
-  fax: string;
-  homepageUrl: string;
-  email: string;
-  notfallTelefon: string;
-
-  constructor(
-    telefon: string,
-    fax: string,
-    homepageUrl: string,
-    email: string,
-    notfallTelefon: string
-  ) {
-    this.telefon = telefon;
-    this.fax = fax;
-    this.homepageUrl = homepageUrl;
-    this.email = email;
-    this.notfallTelefon = notfallTelefon;
   }
 }
 
