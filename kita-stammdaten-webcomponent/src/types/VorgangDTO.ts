@@ -64,22 +64,20 @@ export class AnsprechpartnerAenderungenDTO {
   }
 }
 
-export default class VorgangDTO extends VorgaengeDTO {
-  traegerAenderungen?: TraegerAenderungenDTO;
-  einrichtungAenderungen?: EinrichtungAenderungenDTO;
-  ansprechpartnerAenderungen?: AnsprechpartnerAenderungenDTO;
+export abstract class VorgangDTO extends VorgaengeDTO {
+  abstract readonly formularPayload:
+    | AnsprechpartnerAenderungenDTO
+    | EinrichtungAenderungenDTO
+    | TraegerAenderungenDTO;
 
-  constructor(
+  protected constructor(
     aktenzeichen: string,
     traeger: FallbearbeitungTraegerDTO,
     einrichtung: FallbearbeitungEinrichtungDTO,
     vorgangsart: string,
     status: VorgangsstatusDTO,
     letzteAenderung: Date,
-    changedSinceLastExternalRead: boolean,
-    traegerAenderungen: TraegerAenderungenDTO,
-    einrichtungAenderungen: EinrichtungAenderungenDTO,
-    ansprechpartnerAenderungen: AnsprechpartnerAenderungenDTO
+    changedSinceLastExternalRead: boolean
   ) {
     super(
       aktenzeichen,
@@ -90,8 +88,121 @@ export default class VorgangDTO extends VorgaengeDTO {
       letzteAenderung,
       changedSinceLastExternalRead
     );
-    this.traegerAenderungen = traegerAenderungen;
-    this.einrichtungAenderungen = einrichtungAenderungen;
-    this.ansprechpartnerAenderungen = ansprechpartnerAenderungen;
+  }
+}
+
+export function createVorgangDTO(data: VorgangDTO): VorgaengeDTO {
+  const letzteAenderung = new Date(data.letzteAenderung);
+
+  switch (data.vorgangsart) {
+    case "EINRICHTUNG_AENDERN":
+      return new VorgangEinrichtungAendernDTO(
+        data.aktenzeichen,
+        data.traeger,
+        data.einrichtung,
+        data.status,
+        letzteAenderung,
+        data.changedSinceLastExternalRead,
+        data.formularPayload as EinrichtungAenderungenDTO
+      );
+
+    case "TRAEGER_AENDERN":
+      return new VorgangTraegerAendernDTO(
+        data.aktenzeichen,
+        data.traeger,
+        data.einrichtung,
+        data.status,
+        letzteAenderung,
+        data.changedSinceLastExternalRead,
+        data.formularPayload as TraegerAenderungenDTO
+      );
+
+    case "TRAEGERANSPRECHPARTNER":
+      return new VorgangTraegeransprechpartnerAendernDTO(
+        data.aktenzeichen,
+        data.traeger,
+        data.einrichtung,
+        data.status,
+        letzteAenderung,
+        data.changedSinceLastExternalRead,
+        data.formularPayload as AnsprechpartnerAenderungenDTO
+      );
+
+    default:
+      throw new Error(`Unknown vorgangsart: ${data.vorgangsart}`);
+  }
+}
+
+export class VorgangEinrichtungAendernDTO extends VorgangDTO {
+  // `vorgangsart` is set by VorgaengeDTO at runtime.
+  // `declare` only tells TypeScript its more specific type.
+  declare vorgangsart: "EINRICHTUNG_AENDERN";
+
+  constructor(
+    aktenzeichen: string,
+    traeger: FallbearbeitungTraegerDTO,
+    einrichtung: FallbearbeitungEinrichtungDTO,
+    status: VorgangsstatusDTO,
+    letzteAenderung: Date,
+    changedSinceLastExternalRead: boolean,
+    public readonly formularPayload: EinrichtungAenderungenDTO
+  ) {
+    super(
+      aktenzeichen,
+      traeger,
+      einrichtung,
+      "EINRICHTUNG_AENDERN",
+      status,
+      letzteAenderung,
+      changedSinceLastExternalRead
+    );
+  }
+}
+
+export class VorgangTraegerAendernDTO extends VorgangDTO {
+  declare vorgangsart: "TRAEGER_AENDERN";
+
+  constructor(
+    aktenzeichen: string,
+    traeger: FallbearbeitungTraegerDTO,
+    einrichtung: FallbearbeitungEinrichtungDTO,
+    status: VorgangsstatusDTO,
+    letzteAenderung: Date,
+    changedSinceLastExternalRead: boolean,
+    public readonly formularPayload: TraegerAenderungenDTO
+  ) {
+    super(
+      aktenzeichen,
+      traeger,
+      einrichtung,
+      "TRAEGER_AENDERN",
+      status,
+      letzteAenderung,
+      changedSinceLastExternalRead
+    );
+  }
+}
+
+export class VorgangTraegeransprechpartnerAendernDTO extends VorgangDTO {
+  declare vorgangsart: "TRAEGERANSPRECHPARTNER";
+
+  constructor(
+    aktenzeichen: string,
+    traeger: FallbearbeitungTraegerDTO,
+    einrichtung: FallbearbeitungEinrichtungDTO,
+    status: VorgangsstatusDTO,
+    letzteAenderung: Date,
+    changedSinceLastExternalRead: boolean,
+    public readonly formularPayload: AnsprechpartnerAenderungenDTO
+  ) {
+    super(
+      aktenzeichen,
+      traeger,
+      einrichtung,
+      "TRAEGERANSPRECHPARTNER",
+      status,
+      letzteAenderung,
+      changedSinceLastExternalRead
+    );
   }
 }

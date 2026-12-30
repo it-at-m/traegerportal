@@ -4,6 +4,7 @@ import type { EinrichtungsstatusDTO } from "@/types/EinrichtungDTO";
 import type { AnsprechpartnerDTO, TeamDTO } from "@/types/TraegerDTO";
 import type VorgaengeDTO from "@/types/VorgaengeDTO.ts";
 import type { VorgangsstatusDTO } from "@/types/VorgaengeDTO.ts";
+import type { AnsprechpartnerAenderungenDTO } from "@/types/VorgangDTO";
 
 import {
   anrede,
@@ -142,7 +143,10 @@ export function formatTraegerTeam(team: TeamDTO) {
 }
 
 export function formatTraegerRollen(
-  ansprechpartner: AnsprechpartnerDTO | undefined
+  ansprechpartner:
+    | AnsprechpartnerDTO
+    | AnsprechpartnerAenderungenDTO
+    | undefined
 ) {
   if (
     !ansprechpartner ||

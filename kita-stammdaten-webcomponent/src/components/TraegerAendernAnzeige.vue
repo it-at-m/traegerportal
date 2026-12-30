@@ -55,7 +55,7 @@ import type { TraegerAenderungenDTO } from "@/types/VorgangDTO.ts";
 import MucDescriptionlistElement from "./MucDescriptionlistElement.vue";
 
 defineProps<{
-  aenderungen: TraegerAenderungenDTO;
+  aenderungen?: TraegerAenderungenDTO;
 }>();
 </script>
 
